@@ -1,0 +1,148 @@
+# LEAD PHRASE LIBRARY source (hand-authored).  Edit this file, then run:  python3 tools/presets/gen_presets.py   (writes leads.h)
+#
+#   cat NAME                        a category (<= 12 chars; the order in this file is the order on the screen)
+#   lead NAME | bar [bar bar bar]   NAME <= 16 chars.  1, 2 or 4 bars (a multi-bar phrase is loaded into consecutive LEAD patterns)
+#
+# One bar = 16 steps.  Notes are SCALE DEGREES (the same notation as the demo songs), resolved to the song's key and scale when loaded:
+#   1 2 3 4 5 6 7  = the degrees of the scale in the middle octave (1 = the key note, around C4)
+#   a b c d e f g  = the same degrees one octave UP      A B C D E F G = one octave DOWN
+#   -  = tie (hold the previous note)      .  = rest
+# (a minor scale turns 3 / 6 / 7 into the minor 3rd / 6th / 7th by itself; pentatonic and other 5/6-note scales are treated as major or minor)
+# These are generic figures of a style (rhythm, shape, motion), not melodies of existing pieces.  No two phrases may be identical (the generator checks this).
+
+cat HOOK
+lead RISING 135    | 1.3.5.a-5.3.1...
+lead STEP DOWN     | 5.4.3.2.1-......
+lead SYNCOPATED    | 3..3.5..6.5..3..
+lead CALL          | 5-.5-.6.5-3-....
+lead TURN          | 3.4.5.4.3.2.3-..
+lead LEAP AND FALL | 1...a---7.6.5---
+lead REPEATED NOTE | 5.5.5.5.6.5.3...
+lead ANSWER        | ..3.5.6.5-3.2.1-
+lead PICKUP        | .......1.3.5-3-1
+lead SING-ALONG    | 3-3-5-3-2-2-1---
+lead BRIGHT        | 5.a.a.7.a.5.3...
+
+cat ARPEGGIO
+lead UP 1-3-5      | 1.3.5.a.1.3.5.a.
+lead UP AND DOWN   | 1.3.5.a.5.3.1.5.
+lead 16TH ARP      | 1351351351351351
+lead ALBERTI       | 1535153515351535
+lead BROKEN CHORD  | 1.3.5.3.1.3.5.3.
+lead ARP DOWN      | a.5.3.1.a.5.3.1.
+lead ARP 8THS      | 1.5.3.5.1.5.3.5.
+lead TRIPLE-ISH    | 135.135.135.135.
+lead WIDE ARP      | 1.5.a.c.a.5.1---
+
+cat SCALE
+lead SCALE UP      | 1.2.3.4.5.6.7.a.
+lead SCALE DOWN    | a.7.6.5.4.3.2.1.
+lead RUN 16TH      | 1234567a7654321.
+lead THIRDS UP     | 1.3.2.4.3.5.4.6.
+lead TURN RUN      | 5.6.7.a.7.6.5...
+lead PENTA UP      | 1.2.3.5.6.a.6.5.
+lead PENTA DOWN    | a.6.5.3.2.1-....
+
+cat ROCK
+lead POWER RIFF    | 1.1.1.G.1.1.4.3.
+lead PENTA RIFF    | 1.3.4.5.4.3.1.G.
+lead ROCK HOOK     | 5.5.a.5.3.5.1...
+lead OCTAVE JUMP   | 1.a.1.a.1.a.1.a.
+lead STOMP         | 1.1...1.1...1...
+
+cat DANCE
+lead TRANCE PLUCK  | 135a135a135a135a
+lead SUPERSAW HOOK | 5---5---a---7-6-
+lead ACID LINE     | 1.1.1-1.4.1.1.G.
+lead HOUSE STAB    | ..3...3...5...5.
+lead PLUCK ARP 16  | 1.5.a.5.1.5.a.5.
+lead DROP HOOK     | 5..5..5...3.3.1.
+
+cat BLUES
+lead BLUES LICK    | 1.3.4.5---3.1---
+lead BLUES RIFF    | 1.1.3.4.5.4.3.1.
+lead BLUES TURN    | 5.5.3.1.5.5.3.1.
+lead SHUFFLE LICK  | 1.3.4.5.3.1.G.1-
+lead CALL BLUES    | 5-5-3-1-G-1-----
+
+cat JAZZ
+lead BEBOP LINE    | 5.6.7.a.7.6.5.3.
+lead SWING 8THS    | 1.3.5.6.5.3.1.G.
+lead JAZZ LICK     | 3.5.3.1.2.G.1---
+lead ENCLOSURE     | 5.6.4.5.2.3.1---
+lead BLUE NOTE     | 3-1.3-5.4-3.1---
+
+cat LATIN
+lead TRESILLO      | 5..5..5.3...1...
+lead HABANERA      | 5..3.5..5..3.5..
+lead MONTUNO       | 1..5.3..1.5.3.5.
+lead BOSSA LINE    | 3.3.2.1.G.1.3.5.
+lead TANGO MARCATO | 1.3.5.3.1.G.1-..
+lead MAMBO HIT     | 5.5.5.a-5.3.1...
+
+cat BAROQUE
+lead SEQUENCE      | 5.3.4.2.3.1.2.G-
+lead TRILL         | 565656565656565-
+lead SIGHING       | 3-2.5-4.3-2.1---
+lead FIGURATION    | 1.3.2.4.3.5.4.7.
+lead SARABANDE     | 1---2-3-5---3---
+lead COURANTE      | 1.1.3.3.5.5.a.a.
+lead INVENTION     | 1234231.1234231.
+lead PEDAL POINT   | 1.5.1.6.1.7.1.a.
+lead CHORALE       | 1---2---3---2---
+lead TRILL CAD     | 7a7a7a7a7a7a7a1-
+
+cat CLASSICAL
+lead ANTECEDENT    | 1-3-5-3-2-4-3-..
+lead CONSEQUENT    | 2-4-6-4-3-2-1-..
+lead MINUET 3      | 1---3---5---3---
+lead RONDO         | 5.3.5.1.5.3.5.1.
+lead CLASSIC TURN  | 5-a-7-a-5-3-1---
+lead SIGH 2        | 5-4.3-2.3-1.G---
+
+cat ROMANTIC
+lead NOCTURNE      | 3---5---a---7-6-
+lead ARP SWELL     | 1.3.5.a.c.a.5.3.
+lead ROMANTIC LEAP | 1---a---7-6-5---
+lead RUBATO        | 1..3..5..a..5..3
+lead SIXTHS DOWN   | a.6.7.5.6.4.5.3.
+
+cat MODERN
+lead FIFTHS SEQ    | 1.5.2.6.3.7.4.a.
+lead MINIMAL SHIFT | 1.3.5.a.3.5.a.c.
+lead OSTINATO 5    | 1.1.1.1.5.5.5.5.
+lead IMPRESSION    | 3.5.7.a.7.5.3.2.
+lead SATIE LINE    | 3-------2---1---
+
+cat FILM
+lead SWELL         | 1-------5-------
+lead HEROIC        | 1---5---a---5-1-
+lead MYSTERY       | 1-2-3-2-1---G---
+lead HORN CALL     | 1-----5-a-------
+lead LONGING       | 1---------6---5-
+lead OSTINATO 8    | 1.1.1.1.1.1.1.1.
+lead TRIUMPH 5     | 1---5---a---e---
+
+cat GAME
+lead CHIP ARP      | 13513513513513--
+lead VICTORY       | 5.5.5.a-..a-5...
+lead SIDE SCROLL   | 1.3.5.3.5.a.5.3.
+lead BOSS THEME    | 1.1.2.1.G.1.2.3.
+lead ITEM GET      | 1.3.5.a---------
+
+cat WORLD
+lead PENTA FOLK    | 1.2.3.5.6.5.3.2.
+lead JAPANESE PENTA| 1.3.4.5.G.1-....
+lead CELTIC REEL   | 1.3.5.3.1.3.5.a.
+lead MUSETTE       | 5.5.3.5.1.1.G.1.
+lead RAGA LINE     | 1---2---3---5-6-
+lead FLAMENCO      | 5.4.3.2.1.G.1---
+
+cat MELODY
+lead 2BAR ASK/ANS  | 1.3.5.3.2.4.3.2. 1.3.5.a.7.5.1---
+lead 2BAR SIGH     | 5-.3-.4-.2-.3-1- 2-.4-.3-.1-.G-1-
+lead 4BAR POP      | 3.5.a---5.3.5-.. 2.4.7---5.4.2... 6.a.6---3.5.6-.. 4.6.a---6.4.1---
+lead 4BAR ARCH     | 1-3-5-3-1-3-5-a- a-7-6-5-6-5-4-3- 4-5-6-5-4-3-2-3- 2---1---5---1---
+lead 4BAR FOLK     | 1.3.5.5.a---5--- 6.a.6.5.3---1--- 4.6.a.6.4---2--- 5.7.5.2.1-------
+lead 4BAR MINOR    | 1---3-5-a---7-5- 6---5---3-----2- 1---3-5-a---c-a- 7---5---1-------
+lead 4BAR DANCE    | 3.3.5.3.5.5.a.5. 3.3.5.3.2.2.1... 3.3.5.3.5.5.a.c. a.7.5.2.1-......

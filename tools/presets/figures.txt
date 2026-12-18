@@ -1,0 +1,78 @@
+# LEAD FIGURE LIBRARY source (hand-authored).  Edit this file, then run:  python3 tools/presets/gen_presets.py   (writes figs.h)
+#
+#   cat NAME                        a category (<= 12 chars; the order in this file is the order on the screen)
+#   fig NAME | bar [bar]            NAME <= 16 chars.  One bar = exactly 16 steps.  A 2-bar figure gives two bars (the 1st bar is used on the odd bars of the song, the 2nd on the even bars)
+#
+# A FIGURE is written in CHORD TONES, not in scale degrees.  When it is loaded (EDIT > tools > PRESET on the LEAD track, X = FIGURE)
+# it is resolved to the chords of the song's bars (the ARR chord row): the notes are the chord's own tones.
+#   1 3 5 7  = root / 3rd / 5th / TOP tone in the middle octave (around C4).  The top tone is the 7th of a 7th chord (7, m7, M7),
+#              and the octave of the root for the triads (major, minor, sus4, dim).  (a power chord has root / 5th / octave / 12th)
+#   a c e g  = the same four tones one octave UP      A C E G = one octave DOWN
+#   -  = tie (hold the previous note)      .  = rest
+# These are generic figures of a style (rhythm and shape), not melodies of existing pieces.  No two figures may be identical (the generator checks this).
+
+cat ARPEGGIO
+fig UP 8TH      | 1.3.5.7.1.3.5.7.
+fig DOWN 8TH    | 7.5.3.1.7.5.3.1.
+fig UP AND DOWN | 1.3.5.7.5.3.1.3.
+fig 16TH UP     | 1357135713571357
+fig 16TH DOWN   | 7531753175317531
+fig 16TH WAVE   | 1357531313575313
+fig WIDE UP     | 1.5.a.e.a.5.1.5.
+fig RISE AND FALL| 1.3.5.7.a.c.e.g. g.e.c.a.7.5.3.1.
+
+cat BAROQUE
+fig ALBERTI     | 1535153515351535
+fig PRELUDE     | 1.3.5.a.c.5.a.c.
+fig BAROQUE RUN | 135a5313135a5313
+fig PRELUDE VARIED| 1.3.5.a.c.5.a.c. 1.3.5.7.c.5.7.c.
+fig ALBERTI VARIED| 1535153515351535 1535153715351537
+
+cat CLASSICAL
+fig ALBERTI 8TH | 1.5.3.5.1.5.3.5.
+fig BROKEN 1-3-5| 1.3.5.3.1.3.5.3.
+fig CLASSIC SKIP| 1..5.3.51..5.3.5
+fig QUESTION ANSWER| 1.3.5.3.1.3.5... 5.3.1.3.5.3.1---
+
+cat ROMANTIC
+fig ETUDE WAVE  | 135aceca5313531-
+fig NOCTURNE    | 1-5-a-c-a-5-1-5-
+fig ROLLING     | 1.35.35a.35.35a.
+fig LONG WAVE   | 135acecaceca531- 531A135aceca531-
+
+cat ROCK
+fig 5TH CHUG    | 1.5.1.5.1.5.1.5.
+fig POWER 8TH   | 1.1.1.1.5.5.5.5.
+fig GALLOP      | 1.11.1.11.1.1.1.
+fig CHUG AND FILL| 1.5.1.5.1.5.1.5. 1.5.1.5.1.5.7.a.
+
+cat DANCE
+fig OFFBEAT ARP | .1.3.5.a.5.3.1.3
+fig TRANCE 16TH | 1a1a3c3c5e5e3c3c
+fig HOUSE STAB  | 1..1..1.3..3..5.
+fig OCTAVE PULSE| 1.a.1.a.1.a.1.a.
+fig BUILD ARP   | .1.3.5.a.5.3.1.3 .1.3.5.a.c.a.5.3
+fig STAB BUILD  | 1..1..1.3..3..5. 1..1..1.5..5..a.
+
+cat GAME
+fig CHIP UP     | 135a135a135a135a
+fig CHIP DOWN   | a531a531a531a531
+fig CHIP BOUNCE | 1a5a1a5a3c5c3c5c
+fig CHIP CLIMB  | 135a135a135a135a 35ac35ac35ac35ac
+
+cat JAZZ
+fig GUIDE TONES | 3---7---3---7---
+fig JAZZ ARP    | 5.7.a.c.a.7.5.3.
+fig 7TH LICK    | 1.3.5.7.c.7.5.3.
+fig GUIDE LINE   | 3---7---3---7--- 7---3---5---1---
+
+cat LATIN
+fig BOSSA ARP   | 1..5..a..5..3.5.
+fig MONTUNO     | 1.5..a5.1.5..a5.
+fig SAMBA       | 1..1.5.a..1.5.a.
+fig MONTUNO VARIED| 1.5..a5.1.5..a5. 1.5..a5.3.5..c5.
+
+cat FOLK
+fig TRAVIS PICK | 1-5.3.5-1.5.3.5.
+fig LULLABY     | 1-3-5-3-1-3-5-3-
+fig TRAVIS VARIED| 1-5.3.5-1.5.3.5. 1-5.3.5-3.5.1.5.

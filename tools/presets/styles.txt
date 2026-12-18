@@ -1,0 +1,4532 @@
+# STYLE LIBRARY source (hand-authored). Converted from the original 14 styles; sections not written here are derived by gen_presets.py.
+# Edit this file, then run:  python3 tools/presets/gen_presets.py   (writes presets.h)
+#
+# style NAME      one style = one 'type' inside a genre (genre text is shared by the types of one genre, e.g. ROCK 8BEAT / ROCK 16BEAT)
+# d0..d7 = drum lanes KICK SNARE HAT OPENHAT TOM CLAP PERC CRASH   . off  o ghost  x normal  X accent   (16 steps = 1 bar)
+# b = bass (chord degree 1-6, '-' tie, '.' rest)   c = chord ('x' hit, '-' tie, '.' rest)
+# prog NAME / lead NAME (optional): the chord progression (progressions.txt) and the lead phrase (leads.txt) that the two libraries start on for this style
+# sections: INTRO MAIN VAR FILL1 FILL2 BREAK END   (MAIN and VAR are required; the others are derived if absent)
+
+style ROCK 8BEAT
+genre ROCK/PUNK
+bpm 128
+swing 0
+kit 4
+bassinst 4
+chordinst 15
+tmode 1
+prog CLASSIC ROCK
+lead POWER RIFF
+section MAIN
+  d0 x.....x.x.x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.1.1.1.1.1.1.
+  c  x-x-x-x-x-x-x-x-
+section VAR
+  d0 x..x..x.x.x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.1.3.1.1.1.4.1.
+  c  x---x---x---x---
+section INTRO
+  d0 x.......x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1-------1-------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.x.......
+  d1 ........x.x.....
+  d2 x.x.x.x.........
+  d4 ............xxxX
+  b  1.1.1.1.1.......
+  c  x---x---x-------
+section END
+  d0 x.x.x...X.......
+  d1 x.x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style POP 16BEAT
+genre POP
+bpm 112
+swing 0
+kit 1
+bassinst 1
+chordinst 5
+tmode 1
+prog 4 CHORDS
+lead RISING 135
+section MAIN
+  d0 x.....x...x.x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d5 ....x.......x...
+  b  1..1..3.1..1..3.
+  c  x---x---x---x---
+section VAR
+  d0 x...x.....x.x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d5 ....x.......x...
+  d7 X...............
+  b  1..1..3.1.4.3.1.
+  c  x-x-x---x-x-x---
+section INTRO
+  d0 x.......x.......
+  d2 x.x.x.x.x.x.x.x.
+  d5 ........x.......
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  d5 ....x...........
+  b  1..1..3.........
+  c  x---x...........
+section END
+  d0 x...x...X.......
+  d1 ....x...x.......
+  d7 ........X.......
+  b  1...1...1-------
+  c  x...x...x-------
+
+style DISCO
+genre DISCO/FUNK
+bpm 120
+swing 0
+kit 1
+bassinst 3
+chordinst 15
+tmode 1
+prog DISCO LOOP
+lead SYNCOPATED
+section MAIN
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  b  1.4.1.4.1.4.1.4.
+  c  ..x...x...x...x.
+section VAR
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ..............x.
+  d7 X...............
+  b  1.4.1.3.1.4.5.4.
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  b  1---------------
+  c  ..x...x...x...x.
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  d3 ..x...x.........
+  b  1.4.1.4.........
+  c  ..x...x.........
+section END
+  d0 x...x...X.......
+  d1 x...x...x.......
+  d7 ........X.......
+  b  1...1...1-------
+  c  x...x...x-------
+
+style FUNK
+genre FUNK/SOUL
+bpm 100
+swing 1
+kit 2
+bassinst 3
+chordinst 15
+tmode 1
+prog FUNK VAMP
+lead BLUES RIFF
+section MAIN
+  d0 x..x...x..x.x...
+  d1 ....x..o.o..x..o
+  d2 x.x.x.x.x.x.x.x.
+  d3 ......x.......x.
+  b  1..1..1.1..3.1..
+  c  x..x..x...x..x..
+section VAR
+  d0 x.x....x..x..x..
+  d1 ....x..o.o..x..o
+  d2 x.x.x.x.x.x.x.x.
+  d3 ......x.......x.
+  d7 X...............
+  b  1..1..4.1..3.5..
+  c  ..x..x..x...x..x
+section INTRO
+  d0 x..x...x........
+  d2 x.x.x.x.x.x.x.x.
+  d3 ......x.......x.
+  b  1..1..1.1.......
+  c  x..x..x.........
+section FILL2
+  d0 x..x...x........
+  d1 ....x..o.o.xxxxX
+  d2 x.x.x.x.........
+  b  1..1..1.1.......
+  c  x..x............
+section END
+  d0 x..x..x.X.......
+  d1 ....x...x.......
+  d7 ........X.......
+  b  1..1..1.1-------
+  c  x..x..x.x-------
+
+style HOUSE
+genre HOUSE/EDM
+bpm 124
+swing 0
+kit 1
+bassinst 2
+chordinst 5
+tmode 1
+prog HOUSE PIANO
+lead HOUSE STAB
+section MAIN
+  d0 x...x...x...x...
+  d2 .x.x.x.x.x.x.x.x
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  b  ..1...1...1...1.
+  c  x..x..x...x.x...
+section VAR
+  d0 x...x...x...x...
+  d2 .x.x.x.x.x.x.x.x
+  d3 ..x...x...x...x.
+  d4 ...........x....
+  d5 ....x.......x...
+  d7 X...............
+  b  ..1...4...1.3.4.
+  c  x.....x.x.....x.
+section INTRO
+  d0 x...x...x...x...
+  d2 .x.x.x.x.x.x.x.x
+  d3 ..x...x...x...x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d2 .x.x.x.x........
+  d3 ..x...x.........
+  d5 ........x.x.xxxX
+  b  ..1...1.........
+  c  x..x............
+section END
+  d0 X...............
+  d5 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style HIPHOP
+genre HIPHOP/TRAP
+bpm 90
+swing 1
+kit 0
+bassinst 0
+chordinst 6
+tmode 1
+prog MINOR PLAGAL
+lead REPEATED NOTE
+section MAIN
+  d0 x.....x...x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.....1...1.4...
+  c  x-------x-------
+section VAR
+  d0 x...x.x...x..x..
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d6 ..............x.
+  d7 X...............
+  b  1.....1...1.6.1.
+  c  x-----x-x-------
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1.....1.........
+  c  x-------........
+section END
+  d0 x.....x.X.......
+  d1 ....x...x.......
+  d7 ........X.......
+  b  1.....1.1-------
+  c  x-------x-------
+
+style LOFI CHILL
+genre LOFI/CHILL
+bpm 78
+swing 2
+kit 3
+bassinst 4
+chordinst 6
+tmode 1
+prog TURNAROUND
+lead JAZZ LICK
+section MAIN
+  d0 x.....x...x.....
+  d1 ....x.......x...
+  d2 o.x.o.x.o.x.o.x.
+  d6 ...........o....
+  b  1.....1.....3.1.
+  c  x-----x-x-------
+section VAR
+  d0 x.....x...x..x..
+  d1 ....x.......x...
+  d2 o.x.o.x.o.x.o.x.
+  d6 ...o.......o....
+  b  1.....1.....5.3.
+  c  x-------x-------
+section INTRO
+  d2 o.x.o.x.o.x.o.x.
+  d6 ...........o....
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.........
+  d1 ........o...o.xx
+  d2 o.x.o.x.........
+  b  1.....1.........
+  c  x-----x.........
+section END
+  d0 x...............
+  d1 x...............
+  d2 o...............
+  b  1---------------
+  c  x---------------
+
+style REGGAE
+genre REGGAE/DUB
+bpm 76
+swing 0
+kit 2
+bassinst 0
+chordinst 7
+tmode 1
+prog FOLK POP
+lead CALL
+section MAIN
+  d0 ........x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1-----1-----5-3-
+  c  ..x...x...x...x.
+section VAR
+  d0 ........x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d6 ......x.......x.
+  b  1-----1-6---5-3-
+  c  ..x...x...x...x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  ..x...x...x...x.
+section FILL2
+  d0 ........x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1-----1-........
+  c  ..x...x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BOSSA NOVA
+genre LATIN/BOSSA
+bpm 124
+swing 0
+kit 6
+bassinst 4
+chordinst 5
+tmode 1
+prog BOSSA II-V
+lead BOSSA LINE
+section MAIN
+  d0 x.....x.x.....x.
+  d2 x.x.x.x.x.x.x.x.
+  d6 x..x..x...x..x..
+  b  1.....3.1.....3.
+  c  x..x..x...x..x..
+section VAR
+  d0 x.....x.x.....x.
+  d2 x.x.x.x.x.x.x.x.
+  d6 x..x..x...x..x..
+  d7 X...............
+  b  1.....5.1.....3.
+  c  x..x..x...x..x..
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d6 x..x..x...x..x..
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.....x.x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  d6 x..x..x.........
+  b  1.....3.........
+  c  x..x............
+section END
+  d0 X...............
+  d1 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SAMBA
+genre BRAZIL
+bpm 104
+swing 0
+kit 11
+bassinst 4
+chordinst 15
+tmode 1
+prog BOSSA DIM
+lead SYNCOPATED
+section MAIN
+  d0 x..xx..xx..xx..x
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1..1..3.1..1..3.
+  c  x..x..x.x..x..x.
+section VAR
+  d0 x..xx..xx..xx..x
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  d7 X...............
+  b  1..1..5.1..3..4.
+  c  x..x..x.x..x..x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1---------------
+  c  x..x..x.x..x..x.
+section FILL2
+  d0 x..xx..x........
+  d2 x.x.x.x.........
+  d4 ........x.x.xxxX
+  d6 x..x..x.........
+  b  1..1..3.........
+  c  x..x............
+section END
+  d0 X...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BLUES SHUFFLE
+genre BLUES/JAZZ
+bpm 100
+swing 3
+kit 2
+bassinst 4
+chordinst 5
+tmode 1
+prog 12 BAR BLUES
+lead BLUES LICK
+section MAIN
+  d0 x.....x.x.....x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.2.3.4.3.2.1.
+  c  x-------x-------
+section VAR
+  d0 x.....x.x.....x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.1.3.5.4.3.2.1.
+  c  x---x---x---x---
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.2.3.4.3.2.1.
+  c  x-------x-------
+section FILL2
+  d0 x.....x.........
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1.1.2.3.........
+  c  x-------........
+section END
+  d0 x.....x.X.......
+  d1 x.....x.x.......
+  d7 ........X.......
+  b  1.1.2.3.1-------
+  c  x-----x.x-------
+
+style BALLAD
+genre POPS/BALLAD
+bpm 72
+swing 0
+kit 10
+bassinst 4
+chordinst 5
+tmode 2
+prog POP BALLAD 8
+lead SING-ALONG
+section MAIN
+  d0 x.......x.......
+  d1 ............x...
+  d2 x...x...x...x...
+  b  1-------1-------
+  c  x---------------
+section VAR
+  d0 x.......x.......
+  d1 ............x...
+  d2 x...x...x...x...
+  d7 X...............
+  b  1-------3-5-3---
+  c  x---------------
+section INTRO
+  d2 x...x...x...x...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x...x...x.......
+  b  1-------........
+  c  x---x...........
+section END
+  d0 x...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style MATSURI
+genre JAPAN/TAIKO
+bpm 120
+swing 0
+kit 7
+bassinst 0
+chordinst 19
+tmode 2
+prog ENKA
+lead JAPANESE PENTA
+section MAIN
+  d0 x...x...x...x...
+  d1 ..x...x...x.x.x.
+  d2 x...............
+  b  1-------1-------
+  c  x---------------
+section VAR
+  d0 x.x.x...x.x.x...
+  d1 ..x...x.x.x.x.x.
+  d2 x...x...x...x...
+  d4 ..............x.
+  d7 X...............
+  b  1-------1---3-5-
+  c  x---------------
+section INTRO
+  d0 x.......x.......
+  d2 x...x...x...x...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........xxxxxxxX
+  d2 x...x...........
+  d4 ............xxxX
+  b  1---------------
+  c  x---------------
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style AFROBEAT
+genre AFRICA/AFROBEAT
+bpm 112
+swing 1
+kit 9
+bassinst 3
+chordinst 26
+tmode 2
+prog SALSA
+lead HABANERA
+section MAIN
+  d0 x..x..x...x..x..
+  d1 ....x..x....x...
+  d2 x.x.xx..x.x.xx..
+  d5 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1..1..1.1..3.1..
+  c  x-x-x-x-x-x-x-x-
+section VAR
+  d0 x..x..x...x..x..
+  d1 ....x..x....x...
+  d2 x.x.xx..x.x.xx..
+  d4 ..............x.
+  d5 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  d7 X...............
+  b  1..1..4.1..3.5..
+  c  x-x-x-x-x-x-x-x-
+section INTRO
+  d2 x.x.xx..x.x.xx..
+  d6 x..x..x.x..x..x.
+  b  1---------------
+  c  x-x-x-x-x-x-x-x-
+section FILL2
+  d0 x..x..x.........
+  d1 ....x..x....xxxX
+  d5 ..x...x.........
+  d6 x..x..x.........
+  b  1..1..1.........
+  c  x-x-x-x-........
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style ROCK 16BEAT
+genre ROCK/PUNK
+bpm 120
+swing 0
+kit 4
+bassinst 4
+chordinst 15
+tmode 1
+prog CLASSIC ROCK
+lead POWER RIFF
+section MAIN
+  d0 x.....x...x.x...
+  d1 ....x.......x...
+  d2 xoxoxoxoxoxoxoxo
+  b  1..1..1...1.1...
+  c  x---x---x---x---
+section VAR
+  d0 x..x..x...x.x..x
+  d1 ....x..o....x..o
+  d2 xoxoxoxoxoxoxox.
+  d3 ..............x.
+  d7 X...............
+  b  1..1..1...1.1.4.
+  c  x-x-x---x-x-x---
+section INTRO
+  d0 x.......x.......
+  d1 ........x.......
+  d2 xoxoxoxoxoxoxoxo
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.....x...x.....
+  d1 ........o.o.xxxX
+  d2 xoxoxoxo........
+  b  1..1..1.1.......
+  c  x---x---x-------
+section END
+  d0 x.x.x.x.X.......
+  d1 ..x.x.x.x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style ROCK HARD
+genre ROCK/PUNK
+bpm 150
+swing 0
+kit 4
+bassinst 4
+chordinst 15
+tmode 1
+prog CLASSIC ROCK
+lead POWER RIFF
+section MAIN
+  d0 x.x...x.x.x...x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.1.1.1.1.1.1.1.
+  c  x---x---x---x---
+section VAR
+  d0 x.xxx.x.x.xxx.x.
+  d1 ....x.......x..x
+  d3 ..x...x...x...x.
+  d4 ...............x
+  d7 X.......X.......
+  b  1.1.1.3.1.1.4.1.
+  c  x-x-x-x-x-x-x-x-
+section INTRO
+  d0 x.x.....x.x.....
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.1.....1.1.....
+  c  x---------------
+section FILL2
+  d0 x.x...x.x.xxxxxx
+  d1 ....x...x.x.x.xX
+  d2 x.x.x.x.........
+  b  1.1.1.1.1.1.1.1.
+  c  x---x---x---x---
+section END
+  d0 x.x.x.x.X.......
+  d1 x.x.x.x.x.......
+  d4 ......x.........
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style TECHNO 4ON
+genre TECHNO
+bpm 130
+swing 0
+kit 1
+bassinst 2
+chordinst 12
+tmode 1
+prog SYNTHWAVE
+lead ACID LINE
+section MAIN
+  d0 x...x...x...x...
+  d2 o.o.o.o.o.o.o.o.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ...x.......x....
+  b  .111.111.111.111
+  c  ..x...x...x...x.
+section VAR
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ..x..x...x..x...
+  d7 X...............
+  b  .111.113.111.114
+  c  ..x..x....x..x..
+section INTRO
+  d0 x...x...x...x...
+  d2 ..o...o...o...o.
+  d6 ...x.......x....
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 o.o.o.o.........
+  d3 ..x...x.........
+  d5 ....x...x...x...
+  b  .111.111........
+  c  ..x...x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style TECHNO ACID
+genre TECHNO
+bpm 136
+swing 0
+kit 1
+bassinst 2
+chordinst 10
+tmode 1
+prog AEOLIAN
+lead ACID LINE
+section MAIN
+  d0 x...x...x...x...
+  d2 ..x...x...x...x.
+  d3 ......x.......x.
+  d5 ....x.......x...
+  b  1.1-3.1-1.4.1-3.
+  c  x.....x.....x...
+section VAR
+  d0 x...x...x...x..x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 .x.....x.......x
+  d7 X...............
+  b  1-1.3-1.4.1.5-3.
+  c  x..x..x..x..x...
+section INTRO
+  d0 x...x...x...x...
+  d2 ..x...x...x...x.
+  b  1-------1-------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ......o.o.o.xxxX
+  d2 ..x...x.........
+  b  1.1-3.1-1.......
+  c  x.....x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style TECHNO MINIMAL
+genre TECHNO
+bpm 126
+swing 0
+kit 1
+bassinst 1
+chordinst 12
+tmode 1
+prog AEOLIAN
+lead ACID LINE
+section MAIN
+  d0 x...x...x...x...
+  d2 ..x...x...x...x.
+  d5 ........x.......
+  d6 .....x.....x..x.
+  b  1.......1.....1.
+  c  x-----------x---
+section VAR
+  d0 x...x...x...x...
+  d2 ..x...x...x...x.
+  d3 ..............x.
+  d5 ........x.......
+  d6 .x...x.....x..x.
+  b  1.....3.1.....5.
+  c  x-----x-----x---
+section INTRO
+  d0 x...............
+  d2 ..x...x...x...x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d6 ......x.x.x.x.x.
+  b  1...............
+  c  x-------........
+section END
+  d0 X...............
+  d6 x...............
+  b  1---------------
+  c  x---------------
+
+style DNB LIQUID
+genre DRUM&BASS
+bpm 172
+swing 1
+kit 2
+bassinst 0
+chordinst 9
+tmode 1
+prog MINOR 50S
+lead DROP HOOK
+section MAIN
+  d0 x.........x.....
+  d1 ....x..o.o..x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  b  1-----------5---
+  c  x-------x-------
+section VAR
+  d0 x.........x...x.
+  d1 ..o.x..o.o..x.o.
+  d2 x.x.x.x.x.x.x.x.
+  d3 ......x.......x.
+  d7 X...............
+  b  1-------3-----5-
+  c  x-------x-------
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.........x.....
+  d1 ....x...x.x.xxxX
+  d2 x.x.x.x.........
+  b  1---------1-----
+  c  x---------------
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style DNB JUMP UP
+genre DRUM&BASS
+bpm 174
+swing 0
+kit 1
+bassinst 1
+chordinst 10
+tmode 1
+prog MINOR 50S
+lead DROP HOOK
+section MAIN
+  d0 x.........x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d5 ....x.......x...
+  b  1..1..1.1..1..1.
+  c  ..x.....x.......
+section VAR
+  d0 x.........x..x..
+  d1 ....x.......x..x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x.......x.....
+  d5 ....x.......x...
+  d7 X...............
+  b  1..1..1.1..1.3.5
+  c  ..x..x..x..x....
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  d5 ........x.......
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.........x.....
+  d1 ........xxxxxxxX
+  d2 x.x.x.x.........
+  b  1.....1.........
+  c  ..x.............
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style JAZZ SWING
+genre JAZZ SWING
+bpm 140
+swing 3
+kit 2
+bassinst 4
+chordinst 5
+tmode 1
+prog II-V-I
+lead SWING 8THS
+section MAIN
+  d0 o...o...o...o...
+  d1 ......o.......o.
+  d2 x...x.x.x...x.x.
+  d3 ....o.......o...
+  b  1---2---3---5---
+  c  x-----x---------
+section VAR
+  d0 o...o...o...o...
+  d1 ......o.....o.o.
+  d2 x...x.x.x...x.x.
+  d3 ....o.......o...
+  d7 X...............
+  b  4---5---3---2---
+  c  x-----x-----x---
+section INTRO
+  d2 x...x.x.x...x.x.
+  d3 ....o.......o...
+  b  1---------------
+  c  x-----x---------
+section FILL2
+  d1 ........o.o.o.x.
+  d2 x...x.x.x.......
+  d4 ..............xX
+  b  1---2---3---5---
+  c  x-----x---------
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style JAZZ BRUSH
+genre JAZZ SWING
+bpm 84
+swing 2
+kit 10
+bassinst 4
+chordinst 5
+tmode 1
+prog TURNAROUND
+lead JAZZ LICK
+section MAIN
+  d0 o.......o.......
+  d1 x..ox..ox..ox..o
+  d3 ....o.......o...
+  b  1-------3-------
+  c  x-------x-------
+section VAR
+  d0 o.......o.....o.
+  d1 x..ox..ox..ox..o
+  d3 ....o.......o...
+  d7 X...............
+  b  1-------5-----3-
+  c  x-----x-x-------
+section INTRO
+  d1 x..ox..ox..ox..o
+  b  1---------------
+  c  x---------------
+section FILL2
+  d1 x..ox..o....xxxX
+  b  1---------------
+  c  x---------------
+section END
+  d0 o...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style CITY POP 16BEAT
+genre CITY POP
+bpm 108
+swing 0
+kit 2
+bassinst 3
+chordinst 6
+tmode 1
+prog CITY POP
+lead ANSWER
+section MAIN
+  d0 x.....x...x..x..
+  d1 ....x.o.o...x..o
+  d2 xoxoxoxoxoxoxoxo
+  d3 ..............x.
+  b  1..4..1..4.1..4.
+  c  x..x..x..x.x..x.
+section VAR
+  d0 x.....x..x.x..x.
+  d1 ....x.o.o...x..o
+  d2 xoxoxoxoxoxoxoxo
+  d3 ......x.......x.
+  d7 X...............
+  b  1.1.4..1..4.5.3.
+  c  x..x..x...x..x..
+section INTRO
+  d0 x.......x.......
+  d1 ........x.......
+  d2 xoxoxoxoxoxoxoxo
+  d7 X...............
+  b  1-------1-------
+  c  x---------------
+section FILL2
+  d0 x.....x...x.....
+  d1 ....x.o.o.o.xxxX
+  d2 xoxoxoxo........
+  b  1..4..1..4......
+  c  x..x..x.........
+section END
+  d0 x..x..x.X.......
+  d1 ....x...x.......
+  d7 ........X.......
+  b  1..4..1.1-------
+  c  x..x..x.x-------
+
+style CITY POP MELLOW
+genre CITY POP
+bpm 92
+swing 1
+kit 2
+bassinst 3
+chordinst 6
+tmode 1
+prog SUNNY
+lead ANSWER
+section MAIN
+  d0 x.......x.x.....
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  b  1.....3.1..1.5..
+  c  x-----x-----x---
+section VAR
+  d0 x.......x.x...x.
+  d1 ........x......o
+  d2 x.x.x.x.x.x.x.x.
+  d3 ......x.......x.
+  d7 X...............
+  b  1.....5.1..3.4..
+  c  x-----x---x-----
+section INTRO
+  d0 x...............
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x-----x---------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1.....3.........
+  c  x-----x---------
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style CITY POP DISCO
+genre CITY POP
+bpm 118
+swing 0
+kit 2
+bassinst 3
+chordinst 17
+tmode 1
+prog CITY POP
+lead ANSWER
+section MAIN
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  b  1.4.1.4.1.4.5.4.
+  c  x..x..x..x..x...
+section VAR
+  d0 x...x...x...x..x
+  d1 ....x.......x.o.
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d7 X...............
+  b  1.4.1.4.1.4.5.3.
+  c  x..x..x.x..x..x.
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  d3 ..x...x.........
+  b  1.4.1.4.........
+  c  x..x..x.........
+section END
+  d0 x.x.x...X.......
+  d1 x.x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style METAL THRASH
+genre METAL
+bpm 190
+swing 0
+kit 4
+bassinst 1
+chordinst 15
+tmode 1
+prog HARD ROCK
+lead POWER RIFF
+section MAIN
+  d0 x.x.x.x.x.x.x.x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.1.1.1.1.1.1.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x.xxx.x.x.xxx.x.
+  d1 ....x.......x..x
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.11.1.1.11.1.4.
+  c  x.xx.x.x.xx.x.x.
+section INTRO
+  d0 x...............
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.x.x.x.........
+  d1 ........xxxx....
+  d2 x.x.x.x.........
+  d4 ............xxxX
+  b  1.1.1.1.1.1.1.1.
+  c  x.x.x.x.x.x.x.x.
+section END
+  d0 xxxxxxxxX.......
+  d1 ....x...x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style METAL DOUBLE
+genre METAL
+bpm 165
+swing 0
+kit 4
+bassinst 1
+chordinst 15
+tmode 1
+prog HARD ROCK
+lead POWER RIFF
+section MAIN
+  d0 xxx.xxx.xxx.xxx.
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.11.11.1.11.11.
+  c  x---x---x---x---
+section VAR
+  d0 xxxxxxxxxxxxxxxx
+  d1 ....x.......x...
+  d2 x...x...x...x...
+  d3 ..............x.
+  d7 X.......X.......
+  b  1.1.1.1.4.4.3.3.
+  c  x---x---x-x-x---
+section INTRO
+  d0 x.......x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1-------1-------
+  c  x---------------
+section FILL2
+  d0 xxxxxxxx........
+  d1 ........x.x.x.xX
+  d2 x.x.x.x.........
+  b  1.11.11.........
+  c  x---x---........
+section END
+  d0 xxxxxxxxX.......
+  d1 ....x...x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x---x---x-------
+
+style METAL DOOM
+genre METAL
+bpm 66
+swing 0
+kit 4
+bassinst 0
+chordinst 15
+tmode 1
+prog MINOR DESCENT
+lead STOMP
+section MAIN
+  d0 x.......x.....x.
+  d1 ........x.......
+  d2 x.......x.......
+  d7 X...............
+  b  1-------1-----3-
+  c  x-------x-------
+section VAR
+  d0 x.....x.x.....x.
+  d1 ........x.......
+  d2 x...x...x...x...
+  d7 X.......X.......
+  b  1-----1-1-----3-
+  c  x-----x-x-------
+section INTRO
+  d0 x...............
+  d2 x.......x.......
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........x.......
+  d2 x.......x.......
+  d4 ..........x.xxxX
+  b  1---------------
+  c  x---------------
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SALSA SON
+genre SALSA/LATIN
+bpm 104
+swing 0
+kit 6
+bassinst 4
+chordinst 5
+tmode 1
+prog SALSA
+lead MONTUNO
+section MAIN
+  d0 ..x.....x.....x.
+  d1 x.xx.x.xx.x.xx.x
+  d2 x.x.x.x.x.x.x.x.
+  d4 ...x.xx....x.xx.
+  d6 x..x..x...x.x...
+  b  ..1...3.1...3.1.
+  c  x..x..x...x..x..
+section VAR
+  d0 x.....x.x.....x.
+  d1 x.xx.x.xx.x.xx.x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d4 ...x.xx.x..x.xx.
+  d6 x..x..x...x.x...
+  d7 X...............
+  b  ..1...3.1...4.1.
+  c  x..x..x..x.x..x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d6 x..x..x...x.x...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d1 ........xxxxxxxX
+  d2 x.x.x.x.........
+  d6 x..x..x.........
+  b  ..1...3.........
+  c  x..x............
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SALSA MAMBO
+genre SALSA/LATIN
+bpm 116
+swing 0
+kit 6
+bassinst 3
+chordinst 17
+tmode 1
+prog SALSA
+lead MAMBO HIT
+section MAIN
+  d0 ......x.......x.
+  d1 x.xx.x.xx.x.xx.x
+  d2 x.x.x.x.x.x.x.x.
+  d3 x...x...x...x...
+  d4 ...x.xx....x.xx.
+  d6 x..x..x...x.x...
+  b  ..1...3.1...3.1.
+  c  x..x..x...x.x...
+section VAR
+  d0 x.....x.x.....x.
+  d1 x.xx.x.xx.x.xx.x
+  d2 x.x.x.x.x.x.x.x.
+  d3 x...x...x...x...
+  d4 ...x.xx.x..x.xx.
+  d6 x..x..x...x.x...
+  d7 X...............
+  b  1.1...3.1.1.3.1.
+  c  x.x..x.x..x.x...
+section INTRO
+  d3 x...x...x...x...
+  d4 ...x.xx....x.xx.
+  d6 x..x..x...x.x...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d1 ........xxxxxxxX
+  d3 x...x...........
+  d6 x..x..x.........
+  b  ..1...3.........
+  c  x..x............
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style TRANCE UPLIFT
+genre TRANCE
+bpm 138
+swing 0
+kit 1
+bassinst 1
+chordinst 10
+tmode 1
+prog TRANCE LIFT
+lead TRANCE PLUCK
+section MAIN
+  d0 x...x...x...x...
+  d2 o.o.o.o.o.o.o.o.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  b  ..1...1...1...1.
+  c  x-------x-------
+section VAR
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ...x.......x....
+  d7 X...............
+  b  ..11..11..11..14
+  c  x---x---x---x---
+section INTRO
+  d0 x...x...x...x...
+  d2 ..o...o...o...o.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 ..o...o.........
+  b  ..1...1.........
+  c  x-------........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style TRANCE PSY
+genre TRANCE
+bpm 145
+swing 0
+kit 1
+bassinst 2
+chordinst 10
+tmode 2
+prog MINOR 50S
+lead TRANCE PLUCK
+section MAIN
+  d0 x...x...x...x...
+  d2 o.o.o.o.o.o.o.o.
+  d3 ..x...x...x...x.
+  d6 .x...x...x...x..
+  b  ..11.11.11.11.11
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x...
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d6 x..x..x..x..x..x
+  d7 X...............
+  b  ..11.11.11.11.13
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d0 x...x...x...x...
+  d6 .x...x...x...x..
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ......o.o.o.xxxX
+  d6 x..x..x.........
+  b  ..11.11.........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style TRANCE PROG
+genre TRANCE
+bpm 130
+swing 0
+kit 1
+bassinst 1
+chordinst 9
+tmode 1
+prog TRANCE LIFT
+lead TRANCE PLUCK
+section MAIN
+  d0 x...x...x...x...
+  d2 o.o.o.o.o.o.o.o.
+  d3 ..x...x...x...x.
+  d5 ........x.......
+  b  ..1...1...1...3.
+  c  x-------x-------
+section VAR
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d7 X...............
+  b  ..1...3...1...5.
+  c  x---x---x---x---
+section INTRO
+  d0 x...x...x...x...
+  d2 ..o...o...o...o.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 o.o.o.o.........
+  b  ..1...1.........
+  c  x-------........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SYNTHWAVE DRIVE
+genre SYNTHWAVE
+bpm 100
+swing 0
+kit 4
+bassinst 1
+chordinst 8
+tmode 1
+prog SYNTHWAVE
+lead SUPERSAW HOOK
+section MAIN
+  d0 x.......x.x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.1.1.1.1.1.1.
+  c  x---------------
+section VAR
+  d0 x.....x.x.x...x.
+  d1 ....x.......x..x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1.1.4.1.1.1.4.5.
+  c  x-------x-------
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.x.....
+  d1 ....x...x.......
+  d2 x.x.x.x.........
+  d4 ............xxxX
+  b  1.1.1.1.1.1.1.1.
+  c  x---------------
+section END
+  d0 x.......X.......
+  d1 x.......x.......
+  d7 ........X.......
+  b  1.......1-------
+  c  x.......x-------
+
+style SYNTHWAVE CHILL
+genre SYNTHWAVE
+bpm 84
+swing 0
+kit 0
+bassinst 0
+chordinst 9
+tmode 1
+prog SYNTHWAVE
+lead SUPERSAW HOOK
+section MAIN
+  d0 x.......x.....x.
+  d1 ........x.......
+  d2 ..x...x...x...x.
+  b  1-------1-----3-
+  c  x---------------
+section VAR
+  d0 x.......x..x..x.
+  d1 ........x......o
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1-------5-----3-
+  c  x-------x-------
+section INTRO
+  d2 ..x...x...x...x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 ..x...x.........
+  b  1---------------
+  c  x---------------
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SYNTHWAVE ARP
+genre SYNTHWAVE
+bpm 118
+swing 0
+kit 0
+bassinst 1
+chordinst 10
+tmode 2
+prog SYNTHWAVE
+lead SUPERSAW HOOK
+section MAIN
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  b  1.1.1.1.1.1.1.1.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x..x
+  d1 ....x.......x.o.
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d7 X...............
+  b  1.1.4.1.1.1.4.5.
+  c  x.x.xx.x.x.xx.x.
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1-------1-------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1.1.1.1.........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style REGGAETON
+genre REGGAETON
+bpm 94
+swing 0
+kit 0
+bassinst 0
+chordinst 12
+tmode 1
+prog REGGAETON
+lead DROP HOOK
+section MAIN
+  d0 x...x...x...x...
+  d1 ...x..x....x..x.
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  b  1..1..1...1..1..
+  c  x..x..x...x..x..
+section VAR
+  d0 x...x...x...x..x
+  d1 ...x..x....x..x.
+  d2 x.x.x.x.x.x.x.x.
+  d5 ...x..x....x..x.
+  d6 x..x..x..x..x..x
+  d7 X...............
+  b  1..1..1.1.1..1.3
+  c  x..x..x.x.x..x.x
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ...x..x.o.o.xxxX
+  d2 x.x.x.x.........
+  b  1..1..1.........
+  c  x..x............
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style REGGAETON PERREO
+genre REGGAETON
+bpm 98
+swing 0
+kit 0
+bassinst 0
+chordinst 10
+tmode 1
+prog MINOR 50S
+lead DROP HOOK
+section MAIN
+  d0 x.......x.......
+  d1 ...x..x....x..x.
+  d2 x.x.x.x.x.x.x.x.
+  d6 ..x..x..x..x..x.
+  b  1-------1-----3-
+  c  x---------------
+section VAR
+  d0 x.......x.....x.
+  d1 ...x..x....x..x.
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ...x..x....x..x.
+  d7 X...............
+  b  1-----1-1-----3-
+  c  x-----x-x-------
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d6 ..x..x..x..x..x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ...x..x.o.o.xxxX
+  d2 x.x.x.x.........
+  b  1---------------
+  c  x---------------
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style J-ROCK 8BEAT
+genre J-ROCK/ANISON
+bpm 160
+swing 0
+kit 4
+bassinst 1
+chordinst 15
+tmode 1
+prog ROYAL ROAD 2
+lead BRIGHT
+section MAIN
+  d0 x.....x.x.x...x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.1.1.1.1.1.1.
+  c  x-x-x-x-x-x-x-x-
+section VAR
+  d0 x.x...x.x.x.x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X.......X.......
+  b  1.1.4.1.1.1.4.5.
+  c  x---x---x---x---
+section INTRO
+  d0 x...............
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1-------1-------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.x.......
+  d1 ........x.x.x.xX
+  d2 x.x.x.x.........
+  d4 ............x.xx
+  b  1.1.1.1.1.1.1.1.
+  c  x---x---x---x---
+section END
+  d0 x.x.x.x.X.......
+  d1 x.x.x.x.x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style J-ROCK BALLAD
+genre J-ROCK/ANISON
+bpm 76
+swing 0
+kit 4
+bassinst 4
+chordinst 5
+tmode 1
+prog POP BALLAD 8
+lead SING-ALONG
+section MAIN
+  d0 x.......x.x.....
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1-------1-------
+  c  x-------x-------
+section VAR
+  d0 x.......x.x.....
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1-------5-----3-
+  c  x---x---x---x---
+section INTRO
+  d2 x...x...x...x...
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1---------------
+  c  x-------........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style ANISON FAST
+genre J-ROCK/ANISON
+bpm 178
+swing 0
+kit 4
+bassinst 1
+chordinst 15
+tmode 1
+prog ANIME RISE
+lead BRIGHT
+section MAIN
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  b  1.1.1.1.1.1.1.1.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x..x
+  d1 ....x.......x.xx
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d7 X...............
+  b  1.1.4.1.1.1.4.5.
+  c  x---x---x---x---
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1.1.1.1.........
+  c  x.x.x.x.........
+section END
+  d0 x.x.x.x.X.......
+  d1 x.x.x.x.x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style SKA 2TONE
+genre SKA
+bpm 158
+swing 0
+kit 2
+bassinst 4
+chordinst 15
+tmode 1
+prog I-IV-V
+lead CALL
+section MAIN
+  d0 x.......x.......
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.2.3.4.3.2.3.1.
+  c  ..x...x...x...x.
+section VAR
+  d0 x...x...x...x...
+  d1 ....x.......x..x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1.2.3.4.5.4.3.2.
+  c  ..x...x...x.x.x.
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  ..x...x...x...x.
+section FILL2
+  d0 x.......x.......
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1.2.3.4.........
+  c  ..x...x.........
+section END
+  d0 x.x.x.x.X.......
+  d1 x.x.x.x.x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style SKA PUNK
+genre SKA
+bpm 190
+swing 0
+kit 4
+bassinst 3
+chordinst 15
+tmode 1
+prog I-IV-V
+lead CALL
+section MAIN
+  d0 x...x...x...x...
+  d1 ..x...x...x...x.
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.1.1.1.1.1.1.
+  c  ..x...x...x...x.
+section VAR
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.1.4.1.1.1.4.5.
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  ..x...x...x...x.
+section FILL2
+  d0 x...x...........
+  d1 ........xxxxxxxX
+  d2 x.x.x.x.........
+  b  1.1.1.1.........
+  c  ..x...x.........
+section END
+  d0 x.x.x.x.X.......
+  d1 x.x.x.x.x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style SKA ROCKSTEADY
+genre SKA
+bpm 76
+swing 0
+kit 2
+bassinst 4
+chordinst 15
+tmode 1
+prog FOLK POP
+lead CALL
+section MAIN
+  d0 ........x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1.....3.1.....5.
+  c  ..x...x...x...x.
+section VAR
+  d0 x.......x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1.....3.4.....5.
+  c  ..x...x...x...x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  ..x...x...x...x.
+section FILL2
+  d0 ........x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1.....3.........
+  c  ..x...x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style CHIP ARCADE
+genre CHIPTUNE
+bpm 150
+swing 0
+kit 5
+bassinst 16
+chordinst 11
+tmode 2
+prog LEVEL UP
+lead CHIP ARP
+section MAIN
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.4.1.4.1.4.1.4.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x..x
+  d1 ....x.......x.x.
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d7 X...............
+  b  1.4.1.4.5.4.3.4.
+  c  x.xxx.xxx.xxx.xx
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1.4.1.4.........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style CHIP BOSS
+genre CHIPTUNE
+bpm 172
+swing 0
+kit 5
+bassinst 16
+chordinst 11
+tmode 2
+prog DUNGEON
+lead CHIP ARP
+section MAIN
+  d0 x.x.x.x.x.x.x.x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.11.11.1.11.11.
+  c  xxxxxxxxxxxxxxxx
+section VAR
+  d0 x.x.x.x.x.x.x.xx
+  d1 ....x.......x..x
+  d2 xxxxxxxxxxxxxxxx
+  d7 X.......X.......
+  b  1.11.11.4.44.44.
+  c  x.xxx.xxx.xxx.xx
+section INTRO
+  d0 x.......x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.x.x.x.........
+  d1 ........xxxxxxxX
+  d2 xxxxxxxx........
+  b  1.11.11.........
+  c  xxxxxxxx........
+section END
+  d0 x.x.x.x.X.......
+  d1 x.x.x.x.x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style CHIP TOWN
+genre CHIPTUNE
+bpm 112
+swing 0
+kit 5
+bassinst 16
+chordinst 14
+tmode 2
+prog TOWN
+lead CHIP ARP
+section MAIN
+  d0 x.......x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1...3...1...5...
+  c  x...x...x...x...
+section VAR
+  d0 x.......x.x.....
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1...3...1...5..4
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1...3...........
+  c  x...x...........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style FUTURE BASS
+genre FUTURE BASS
+bpm 150
+swing 0
+kit 0
+bassinst 0
+chordinst 10
+tmode 1
+prog VI-IV-I-V
+lead SUPERSAW HOOK
+section MAIN
+  d0 x.....x...x.....
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d5 ........x.......
+  b  1-------1-----3-
+  c  x..x..x...x..x..
+section VAR
+  d0 x.....x...x...x.
+  d1 ........x.......
+  d2 xoxoxoxoxoxoxoxo
+  d3 ......x.......x.
+  d5 ........x.......
+  d7 X...............
+  b  1-----1-1-----3-
+  c  x.xx.xx.x.xx.xx.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 xoxoxoxo........
+  b  1-------........
+  c  x..x............
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style FBASS KAWAII
+genre FUTURE BASS
+bpm 160
+swing 0
+kit 0
+bassinst 1
+chordinst 14
+tmode 2
+prog VI-IV-I-V
+lead SUPERSAW HOOK
+section MAIN
+  d0 x.....x.x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d5 ........x.......
+  d6 ..x...x...x...x.
+  b  1.....1.1.....3.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x.....x.x.x...x.
+  d1 ........x.......
+  d2 xoxoxoxoxoxoxoxo
+  d3 ..............x.
+  d5 ........x.......
+  d7 X...............
+  b  1.....1.1.1...3.
+  c  x.xxx.xxx.xxx.xx
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 xoxoxoxo........
+  b  1.....1.........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style ENKA KOTO
+genre ENKA/KAYO
+bpm 66
+swing 0
+kit 2
+bassinst 4
+chordinst 19
+tmode 2
+prog ENKA
+lead JAPANESE PENTA
+section MAIN
+  d0 x.......x.......
+  d1 ........x.......
+  d2 x...x...x...x...
+  b  1-------3-----5-
+  c  x-------x-------
+section VAR
+  d0 x.......x.....x.
+  d1 ........x.......
+  d2 x...x...x...x...
+  d3 ..............x.
+  d7 X...............
+  b  1-------5-----3-
+  c  x---x---x---x---
+section INTRO
+  d2 x...x...x...x...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x...x...........
+  b  1---------------
+  c  x---x...........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style ENKA SHAMISEN
+genre ENKA/KAYO
+bpm 76
+swing 0
+kit 2
+bassinst 4
+chordinst 20
+tmode 1
+prog ENKA
+lead JAPANESE PENTA
+section MAIN
+  d0 x.......x.......
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---1---3---5---
+  c  x--x--x-x--x--x-
+section VAR
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1---3---5---3---
+  c  x--x--x-x--x--x-
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x--x--x-x--x--x-
+section FILL2
+  d0 x...x...x.......
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1---1---........
+  c  x--x--x-........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style KAYOKYOKU
+genre ENKA/KAYO
+bpm 96
+swing 1
+kit 2
+bassinst 3
+chordinst 17
+tmode 1
+prog ENKA
+lead JAPANESE PENTA
+section MAIN
+  d0 x.....x...x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  b  1..4..1...4.1...
+  c  x-----x---x-----
+section VAR
+  d0 x.....x...x...x.
+  d1 ....x.......x..x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d7 X...............
+  b  1.1.4.1.1.4.5.3.
+  c  x---x---x---x---
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1..4..1.........
+  c  x-----x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style COUNTRY 2STEP
+genre COUNTRY
+bpm 120
+swing 0
+kit 2
+bassinst 4
+chordinst 15
+tmode 1
+prog FOLK POP
+lead SING-ALONG
+section MAIN
+  d0 x.......x.......
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1-------3-------
+  c  ....x.......x...
+section VAR
+  d0 x.......x.......
+  d1 ....x.......x..x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1---3---1---3---
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1-------........
+  c  ....x...........
+section END
+  d0 x.x.x...X.......
+  d1 x.x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style COUNTRY TRAIN
+genre COUNTRY
+bpm 140
+swing 1
+kit 2
+bassinst 4
+chordinst 15
+tmode 1
+prog FOLK POP
+lead SING-ALONG
+section MAIN
+  d0 x.......x.......
+  d1 ooooXoooooooXooo
+  d2 x.x.x.x.x.x.x.x.
+  b  1---3---1---3---
+  c  ..x...x...x...x.
+section VAR
+  d0 x...x...x...x...
+  d1 ooooXoooooooXooo
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1.1.3.3.1.1.3.3.
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d1 ooooXoooooooXooo
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........xxxxxxxX
+  d2 x.x.x.x.........
+  b  1---3---........
+  c  ..x...x.........
+section END
+  d0 x.x.x...X.......
+  d1 x.x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style COUNTRY BALLAD
+genre COUNTRY
+bpm 74
+swing 0
+kit 10
+bassinst 4
+chordinst 15
+tmode 2
+prog FOLK POP
+lead SING-ALONG
+section MAIN
+  d0 x.......x.....x.
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1-------3-------
+  c  x-------x-------
+section VAR
+  d0 x.......x.x...x.
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1-------5-----3-
+  c  x---x---x---x---
+section INTRO
+  d2 x...x...x...x...
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1---------------
+  c  x---x...........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style POP 8BEAT
+genre POP
+bpm 118
+swing 0
+kit 2
+bassinst 1
+chordinst 5
+tmode 1
+prog 4 CHORDS
+lead RISING 135
+section MAIN
+  d0 x.......x.x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.1.3.1.1.1.3.
+  c  x---x---x---x---
+section VAR
+  d0 x.....x.x.x.....
+  d1 ....x.......x..x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1.1.3.1.1.1.4.5.
+  c  x-x-x---x-x-x---
+section INTRO
+  d0 x.......x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1.1.1.3.........
+  c  x---x...........
+section END
+  d0 x.x.....X.......
+  d1 ..x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style POP DANCE
+genre POP
+bpm 126
+swing 0
+kit 1
+bassinst 1
+chordinst 10
+tmode 1
+prog VI-IV-I-V
+lead BRIGHT
+section MAIN
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  b  1.1.1.1.1.1.1.4.
+  c  x..x..x...x.x...
+section VAR
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ..x..x..x..x..x.
+  d7 X...............
+  b  1.1.1.3.1.1.4.5.
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d0 x...x...x...x...
+  d2 ..x...x...x...x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  d5 ....x...........
+  b  1.1.1.1.........
+  c  x..x............
+section END
+  d0 x...x...X.......
+  d5 x...x...x.......
+  d7 ........X.......
+  b  1...1...1-------
+  c  x...x...x-------
+
+style POP ACOUSTIC
+genre POP
+bpm 100
+swing 0
+kit 2
+bassinst 4
+chordinst 15
+tmode 1
+prog 4 CHORDS
+lead RISING 135
+section MAIN
+  d0 x.......x.x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---1---5---3---
+  c  x---x-x-x---x-x-
+section VAR
+  d0 x.......x.x...x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1---3---5---3---
+  c  x-x--x-x-x--x-x-
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---x-x-x---x-x-
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1---1---........
+  c  x---x-x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style FUNK SLAP
+genre FUNK/SOUL
+bpm 108
+swing 1
+kit 2
+bassinst 3
+chordinst 15
+tmode 1
+prog FUNK VAMP
+lead BLUES RIFF
+section MAIN
+  d0 x..x..x...x..x..
+  d1 ....x..o.o..x..o
+  d2 xoxoxoxoxoxoxoxo
+  d3 ......x.......x.
+  b  1..1.1..1.1.3.1.
+  c  x.xx.xx.x.xx.xx.
+section VAR
+  d0 x..x..x..x.x..x.
+  d1 ....x..o.o..x.oo
+  d2 xoxoxoxoxoxoxoxo
+  d3 ..x...x...x...x.
+  d7 X...............
+  b  1..1.1..4.4.3.5.
+  c  x.x.xx.x.x.xx.x.
+section INTRO
+  d0 x..x...x........
+  d2 xoxoxoxoxoxoxoxo
+  b  1..1.1..1.......
+  c  x.xx............
+section FILL2
+  d0 x..x..x.........
+  d1 ....x..o.o.xxxxX
+  d2 xoxoxoxo........
+  b  1..1.1..1.......
+  c  x.xx............
+section END
+  d0 x..x..x.X.......
+  d1 ....x...x.......
+  d7 ........X.......
+  b  1..1.1..1-------
+  c  x.xx.xx.x-------
+
+style FUNK SOUL
+genre FUNK/SOUL
+bpm 88
+swing 2
+kit 2
+bassinst 3
+chordinst 6
+tmode 1
+prog MOTOWN
+lead BLUES RIFF
+section MAIN
+  d0 x.....x...x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1..1..3.1.....5.
+  c  x-----x---x-----
+section VAR
+  d0 x.....x...x..x..
+  d1 ....x.......x..o
+  d2 x.x.x.x.x.x.x.x.
+  d3 ......x.......x.
+  d7 X...............
+  b  1..1..3.1.4.3.5.
+  c  x---x---x-x-x---
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x-----x---------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1..1..3.........
+  c  x-----x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style DEEP HOUSE
+genre HOUSE/EDM
+bpm 120
+swing 1
+kit 1
+bassinst 0
+chordinst 6
+tmode 1
+prog HOUSE PIANO
+lead HOUSE STAB
+section MAIN
+  d0 x...x...x...x...
+  d2 ..o...o...o...o.
+  d3 ..x...x...x...x.
+  d5 ........x.......
+  d6 ...x.......x....
+  b  ..1...1...1...3.
+  c  x--x------x-----
+section VAR
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ...x.......x.x..
+  d7 X...............
+  b  ..1...4...1...5.
+  c  x--x--x---x--x--
+section INTRO
+  d0 x...x...x...x...
+  d2 ..o...o...o...o.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d2 ..o...o.........
+  d5 ........x.x.xxxX
+  d6 ...x............
+  b  ..1...1.........
+  c  x--x............
+section END
+  d0 X...............
+  d5 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style ELECTRO HOUSE
+genre HOUSE/EDM
+bpm 128
+swing 0
+kit 1
+bassinst 1
+chordinst 10
+tmode 1
+prog HOUSE PIANO
+lead HOUSE STAB
+section MAIN
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  b  .11.11.11.11.11.
+  c  x..x..x..x..x...
+section VAR
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 x..x..x..x..x..x
+  d7 X.......X.......
+  b  .11.11.11.11.1.4
+  c  x.x.x.x.x.x.x.x.
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  .11.11..........
+  c  x..x............
+section END
+  d0 x...x...X.......
+  d5 x...x...x.......
+  d7 ........X.......
+  b  1...1...1-------
+  c  x...x...x-------
+
+style PIANO HOUSE
+genre HOUSE/EDM
+bpm 126
+swing 0
+kit 1
+bassinst 2
+chordinst 5
+tmode 1
+prog HOUSE PIANO
+lead HOUSE STAB
+section MAIN
+  d0 x...x...x...x...
+  d2 .x.x.x.x.x.x.x.x
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  b  ..1...1...1...3.
+  c  ..x...x.x...x...
+section VAR
+  d0 x...x...x...x...
+  d2 .x.x.x.x.x.x.x.x
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 x..x..x..x..x..x
+  d7 X...............
+  b  ..1...4...1...5.
+  c  x.x..x..x.x..x..
+section INTRO
+  d0 x...x...x...x...
+  d2 .x.x.x.x.x.x.x.x
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d2 .x.x.x.x........
+  d5 ........x.x.xxxX
+  b  ..1...1.........
+  c  ..x...x.........
+section END
+  d0 X...............
+  d5 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style DISCO STRINGS
+genre DISCO/FUNK
+bpm 116
+swing 0
+kit 1
+bassinst 3
+chordinst 8
+tmode 1
+prog DISCO LOOP
+lead SYNCOPATED
+section MAIN
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  b  1.1.4.5.1.1.4.3.
+  c  x-------x-------
+section VAR
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 xoxoxoxoxoxoxoxo
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ..............x.
+  d7 X...............
+  b  1.1.4.5.1.1.4.3.
+  c  x---x---x---x---
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  d3 ..x...x.........
+  b  1.1.4.5.........
+  c  x---x...........
+section END
+  d0 x...x...X.......
+  d1 x...x...x.......
+  d7 ........X.......
+  b  1...1...1-------
+  c  x...x...x-------
+
+style DISCO FUNK
+genre DISCO/FUNK
+bpm 112
+swing 0
+kit 1
+bassinst 3
+chordinst 15
+tmode 1
+prog MOTOWN
+lead SYNCOPATED
+section MAIN
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 xoxoxoxoxoxoxoxo
+  d3 ..x.......x.....
+  b  1..1.1.1..1.1.5.
+  c  x.xx.xx.x.xx.xx.
+section VAR
+  d0 x...x...x...x..x
+  d1 ....x.......x.o.
+  d2 xoxoxoxoxoxoxoxo
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d7 X...............
+  b  1..1.1.1..4.4.5.
+  c  x.x.xx.x.x.xx.x.
+section INTRO
+  d0 x...x...x...x...
+  d2 xoxoxoxoxoxoxoxo
+  b  1---------------
+  c  x.xx............
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 xoxoxoxo........
+  b  1..1.1.1........
+  c  x.xx............
+section END
+  d0 x...x...X.......
+  d1 x...x...x.......
+  d7 ........X.......
+  b  1...1...1-------
+  c  x.xx....x-------
+
+style TRAP
+genre HIPHOP/TRAP
+bpm 140
+swing 0
+kit 0
+bassinst 0
+chordinst 12
+tmode 1
+prog MINOR DESCENT
+lead REPEATED NOTE
+section MAIN
+  d0 x.....x...x..x..
+  d1 ........x.......
+  d2 x.x.x.x.x.x.xxxx
+  d3 ..............x.
+  d5 ........x.......
+  b  1-----1-1-------
+  c  x-------x-------
+section VAR
+  d0 x.....x...x.x.x.
+  d1 ........x.......
+  d2 xoxoxoxxxoxoxxxx
+  d3 ......x.......x.
+  d5 ........x.......
+  d7 X...............
+  b  1-----1-1-1---3-
+  c  x-----x-x-------
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 x.x.x.xxxxxx....
+  b  1-----1-........
+  c  x-------........
+section END
+  d0 X...............
+  d5 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BOOM BAP
+genre HIPHOP/TRAP
+bpm 92
+swing 2
+kit 3
+bassinst 0
+chordinst 5
+tmode 1
+prog AEOLIAN
+lead REPEATED NOTE
+section MAIN
+  d0 x.....x...x..x..
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.....1...1..3..
+  c  x-------x-------
+section VAR
+  d0 x.....x.x.x..x..
+  d1 ....x.......x..o
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1.....1.1.1..3.5
+  c  x-----x-x-------
+section INTRO
+  d0 x...............
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1.....1.........
+  c  x-------........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style LOFI JAZZ
+genre LOFI/CHILL
+bpm 84
+swing 2
+kit 3
+bassinst 4
+chordinst 5
+tmode 1
+prog TURNAROUND
+lead JAZZ LICK
+section MAIN
+  d0 x.....x...x.....
+  d1 ....x.......x...
+  d2 o.x.o.x.o.x.o.x.
+  d6 ...........o....
+  b  1.....3.1.....5.
+  c  x--x----x--x----
+section VAR
+  d0 x.....x...x..x..
+  d1 ....x.......x..o
+  d2 o.x.o.x.o.x.o.x.
+  d3 ..............x.
+  d6 ...o.......o....
+  d7 X...............
+  b  1.....5.4.....3.
+  c  x--x--x-x--x----
+section INTRO
+  d2 o.x.o.x.o.x.o.x.
+  d6 ...........o....
+  b  1---------------
+  c  x--x------------
+section FILL2
+  d0 x.....x.........
+  d1 ........o...o.xx
+  d2 o.x.o.x.........
+  b  1.....3.........
+  c  x--x............
+section END
+  d0 x...............
+  d1 x...............
+  d2 o...............
+  b  1---------------
+  c  x---------------
+
+style LOFI SLEEP
+genre LOFI/CHILL
+bpm 66
+swing 1
+kit 3
+bassinst 0
+chordinst 9
+tmode 1
+prog SUNNY
+lead JAZZ LICK
+section MAIN
+  d0 x.......x.......
+  d1 ........x.......
+  d2 ..o...o...o...o.
+  d6 .............o..
+  b  1---------------
+  c  x---------------
+section VAR
+  d0 x.......x.....x.
+  d1 ........x.......
+  d2 o.o.o.o.o.o.o.o.
+  d6 ...o.......o....
+  d7 X...............
+  b  1-------5-------
+  c  x-------x-------
+section INTRO
+  d2 ..o...o...o...o.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.o.xx
+  d2 ..o...o.........
+  b  1---------------
+  c  x---------------
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style REGGAE STEPPERS
+genre REGGAE/DUB
+bpm 138
+swing 0
+kit 2
+bassinst 0
+chordinst 7
+tmode 1
+prog FOLK POP
+lead CALL
+section MAIN
+  d0 x...x...x...x...
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1-------1-----5-
+  c  ..x...x...x...x.
+section VAR
+  d0 x...x...x...x...
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d6 ......x.......x.
+  d7 X...............
+  b  1-----1-1-6---5-
+  c  ..x...x...x.x.x.
+section INTRO
+  d0 x...x...x...x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  ..x...x...x...x.
+section FILL2
+  d0 x...x...x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1-------........
+  c  ..x...x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style DUB
+genre REGGAE/DUB
+bpm 70
+swing 0
+kit 2
+bassinst 0
+chordinst 7
+tmode 1
+prog MINOR PLAGAL
+lead CALL
+section MAIN
+  d0 ........x.......
+  d1 ........x.......
+  d2 x...x...x...x...
+  d6 ..x.....x.......
+  b  1-----1-----5-3-
+  c  ..x.......x.....
+section VAR
+  d0 ........x.......
+  d1 ........x....o..
+  d2 x.x.x.x.x.x.x.x.
+  d3 ......x.......x.
+  d6 ..x.....x.....x.
+  d7 X...............
+  b  1-----1-6---5-3-
+  c  ..x...x.......x.
+section INTRO
+  d2 x...x...x...x...
+  b  1---------------
+  c  ..x.......x.....
+section FILL2
+  d0 ........x.......
+  d1 ........o.o.xxxX
+  d2 x...x...........
+  d6 ..x.............
+  b  1-----1.........
+  c  ..x.............
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BOSSA JAZZ
+genre LATIN/BOSSA
+bpm 132
+swing 0
+kit 10
+bassinst 4
+chordinst 5
+tmode 1
+prog BOSSA DIM
+lead JAZZ LICK
+section MAIN
+  d0 x.....x.x.....x.
+  d1 x..ox..ox..ox..o
+  b  1.....3.1.....5.
+  c  x..x..x...x..x..
+section VAR
+  d0 x.....x.x.....x.
+  d1 x..ox..ox..ox..o
+  d3 ......o.......o.
+  d7 X...............
+  b  1.....5.1.....3.
+  c  x..x..x..x.x..x.
+section INTRO
+  d1 x..ox..ox..ox..o
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.....x.x.......
+  d1 x..ox..o....xxxX
+  b  1.....3.........
+  c  x..x............
+section END
+  d0 o...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BOSSA GUITAR
+genre LATIN/BOSSA
+bpm 116
+swing 0
+kit 6
+bassinst 4
+chordinst 15
+tmode 1
+prog BOSSA II-V
+lead BOSSA LINE
+section MAIN
+  d0 x.....x.x.....x.
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..............x.
+  d6 x..x..x...x..x..
+  b  1.....5.1.....5.
+  c  x..x..x...x..x..
+section VAR
+  d0 x.....x.x.....x.
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x.......x.....
+  d6 x..x..x...x..x..
+  d7 X...............
+  b  1.....3.1.....5.
+  c  x..x..x..x.x..x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d6 x..x..x...x..x..
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.....x.x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  d6 x..x..x.........
+  b  1.....5.........
+  c  x..x............
+section END
+  d0 X...............
+  d1 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SAMBA ROCK
+genre BRAZIL
+bpm 96
+swing 0
+kit 11
+bassinst 3
+chordinst 6
+tmode 1
+prog BOSSA II-V
+lead SYNCOPATED
+section MAIN
+  d0 x......xx......x
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1..1..3.1..1..5.
+  c  x..x..x.x..x..x.
+section VAR
+  d0 x......xx......x
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..x...x...x...x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  d7 X...............
+  b  1..1..3.1..4..5.
+  c  x.xx..x.x.xx..x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x......x........
+  d1 ........o.o.xxxX
+  d4 ..x...x.........
+  d6 x..x..x.........
+  b  1..1..3.........
+  c  x..x............
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BATUCADA
+genre BRAZIL
+bpm 128
+swing 0
+kit 11
+bassinst 4
+chordinst 15
+tmode 1
+prog SALSA
+lead TRESILLO
+section MAIN
+  d0 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 x...x...x...x...
+  d4 x.xx.xx.x.xx.xx.
+  d6 x..x..x.x..x..x.
+  b  1.....5.1.....3.
+  c  x..x..x.x..x..x.
+section VAR
+  d0 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 x...x...x...x...
+  d4 x.xx.xx.x.xx.xx.
+  d6 x..x..x.x..x..x.
+  d7 X...............
+  b  1.....5.4.....3.
+  c  x.xx..x.x.xx..x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d4 x.xx.xx.x.xx.xx.
+  d6 x..x..x.x..x..x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 ....x.......x...
+  d2 x.x.x.x.........
+  d4 ........xxxxxxxX
+  d6 x..x..x.........
+  b  1.....5.........
+  c  x..x............
+section END
+  d0 X...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BLUES SLOW
+genre BLUES/JAZZ
+bpm 64
+swing 3
+kit 2
+bassinst 4
+chordinst 5
+tmode 1
+prog SLOW BLUES
+lead CALL BLUES
+section MAIN
+  d0 x.....x.........
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1---3---5---3---
+  c  x-------x-------
+section VAR
+  d0 x.....x.x.......
+  d1 ........x......o
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1---3---5---6---
+  c  x---x---x---x---
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---x-----------
+section FILL2
+  d0 x.....x.........
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1---3---........
+  c  x-------........
+section END
+  d0 x.....x.X.......
+  d1 x.....x.x.......
+  d7 ........X.......
+  b  1...3...1-------
+  c  x-----x.x-------
+
+style BLUES ROCK
+genre BLUES/JAZZ
+bpm 116
+swing 2
+kit 4
+bassinst 4
+chordinst 15
+tmode 1
+prog QUICK CHANGE
+lead BLUES RIFF
+section MAIN
+  d0 x.....x.x.....x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1.1.1.3.1.1.1.4.
+  c  x-x-x-x-x-x-x-x-
+section VAR
+  d0 x.....x.x...x.x.
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X.......X.......
+  b  1.1.1.3.4.4.4.5.
+  c  x---x---x---x---
+section INTRO
+  d0 x.......x.......
+  d2 x.x.x.x.x.x.x.x.
+  d7 X...............
+  b  1-------1-------
+  c  x-------x-------
+section FILL2
+  d0 x.....x.x.......
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1.1.1.3.........
+  c  x-x-x-x.........
+section END
+  d0 x.x.x.x.X.......
+  d1 x.x.x.x.x.......
+  d7 ........X.......
+  b  1.1.1.1.1-------
+  c  x.x.x.x.x-------
+
+style BALLAD STRINGS
+genre POPS/BALLAD
+bpm 70
+swing 0
+kit 10
+bassinst 4
+chordinst 8
+tmode 1
+prog POP BALLAD 8
+lead SING-ALONG
+section MAIN
+  d0 x.......x.......
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1-------5-------
+  c  x-------x-------
+section VAR
+  d0 x.......x.....x.
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X...............
+  b  1-------5-----3-
+  c  x---x---x---x---
+section INTRO
+  d2 x...x...x...x...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  d2 x.x.x.x.........
+  b  1-------........
+  c  x---x...........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BALLAD POWER
+genre POPS/BALLAD
+bpm 80
+swing 0
+kit 4
+bassinst 4
+chordinst 15
+tmode 1
+prog ROCK BALLAD
+lead SING-ALONG
+section MAIN
+  d0 x.......x.x.....
+  d1 ........x.......
+  d2 x.x.x.x.x.x.x.x.
+  b  1-------1-------
+  c  x-------x-------
+section VAR
+  d0 x.....x.x.x.....
+  d1 ........x......x
+  d2 x.x.x.x.x.x.x.x.
+  d3 ..............x.
+  d7 X.......X.......
+  b  1-------5---4-3-
+  c  x---x---x---x---
+section INTRO
+  d2 x...x...x...x...
+  d7 X...............
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........x.x.xxxX
+  d2 x.x.x.x.........
+  b  1---------------
+  c  x-------........
+section END
+  d0 x...x...X.......
+  d1 x...x...x.......
+  d7 ........X.......
+  b  1...1...1-------
+  c  x...x...x-------
+
+style MATSURI BON
+genre JAPAN/TAIKO
+bpm 108
+swing 0
+kit 7
+bassinst 0
+chordinst 20
+tmode 1
+prog ENKA
+lead JAPANESE PENTA
+section MAIN
+  d0 x.......x.......
+  d1 ..x.x...x.x.....
+  d2 x...x...x...x...
+  b  1---------------
+  c  x---x---x---x---
+section VAR
+  d0 x.......x.....x.
+  d1 ..x.x...x.x...x.
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..............x.
+  d7 X...............
+  b  1-------1---3-5-
+  c  x--x--x-x--x--x-
+section INTRO
+  d0 x...............
+  d2 x...x...x...x...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........xxxxxxxX
+  d2 x...x...........
+  d4 ............xxxX
+  b  1---------------
+  c  x---x...........
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style MATSURI WADAIKO
+genre JAPAN/TAIKO
+bpm 150
+swing 0
+kit 7
+bassinst 0
+chordinst 19
+tmode 2
+prog ENKA
+lead JAPANESE PENTA
+section MAIN
+  d0 x...x...x...x...
+  d1 ..x...x...x...x.
+  d2 x...............
+  d4 x.xx....x.xx....
+  b  1-------1-------
+  c  x---------------
+section VAR
+  d0 x.x.x...x.x.x...
+  d1 ..x.x.x.x.x.x.x.
+  d2 x...x...x...x...
+  d4 x.xx....x.xxxxxx
+  d7 X.......X.......
+  b  1-------1---3-5-
+  c  x---x---x---x---
+section INTRO
+  d0 x.......x.......
+  d4 x.xx....x.xx....
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........xxxxxxxX
+  d2 x...x...........
+  d4 ............xxxX
+  b  1---------------
+  c  x---------------
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style AFRO HIGHLIFE
+genre AFRICA/AFROBEAT
+bpm 120
+swing 1
+kit 9
+bassinst 3
+chordinst 15
+tmode 1
+prog SALSA
+lead HABANERA
+section MAIN
+  d0 x.....x...x.....
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1..1..1.1..3.1..
+  c  x.xx.xx.x.xx.xx.
+section VAR
+  d0 x.....x...x..x..
+  d1 ....x..x....x...
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..x...x...x...x.
+  d5 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  d7 X...............
+  b  1..1..4.1..3.5..
+  c  x.x.xx.x.x.xx.x.
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  d6 x..x..x.x..x..x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.....x.........
+  d1 ....x..x....xxxX
+  d4 ........x.x.x.xx
+  d6 x..x..x.........
+  b  1..1..1.........
+  c  x.xx............
+section END
+  d0 X...............
+  d1 x...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style AMAPIANO
+genre AFRICA/AFROBEAT
+bpm 112
+swing 0
+kit 9
+bassinst 0
+chordinst 5
+tmode 1
+prog SALSA
+lead HABANERA
+section MAIN
+  d0 x...x...x...x...
+  d2 xoxoxoxoxoxoxoxo
+  d5 ....x.......x...
+  d6 ..x....x..x....x
+  b  ..1..1.1..1..1..
+  c  x..x..x.x..x..x.
+section VAR
+  d0 x...x...x...x...
+  d2 xoxoxoxoxoxoxoxo
+  d3 ..x...x...x...x.
+  d5 ....x.......x...
+  d6 ..x....x..x....x
+  d7 X...............
+  b  ..1..1.1..1..4.5
+  c  x.x..x.x.x..x.x.
+section INTRO
+  d0 x...x...x...x...
+  d2 xoxoxoxoxoxoxoxo
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...x.......
+  d2 xoxoxoxo........
+  d5 ........x.x.xxxX
+  b  ..1..1.1........
+  c  x..x............
+section END
+  d0 X...............
+  d5 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BACH
+genre BAROQUE
+bpm 92
+swing 0
+kit 14
+bassinst 31
+chordinst 23
+tmode 2
+prog CIRCLE OF 5TH
+lead INVENTION
+section MAIN
+  d0 x.......x.......
+  d6 ....x.......x...
+  b  1---3---1---3---
+  c  xxxxxxxxxxxxxxxx
+section VAR
+  d0 x...x...x...x...
+  d4 ..............x.
+  d7 X...............
+  b  1-3-1-3-1-3-1-3-
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---------------
+  c  xxxxxxxxxxxxxxxx
+section FILL2
+  d0 x.......x.......
+  d4 ............xxxX
+  b  1---3---........
+  c  xxxxxxxx........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style VIVALDI
+genre BAROQUE
+bpm 132
+swing 0
+kit 14
+bassinst 31
+chordinst 8
+tmode 1
+prog MINOR CIRCLE
+lead FIGURATION
+section MAIN
+  d0 x...x...x...x...
+  b  1.1.1.1.1.1.1.1.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x...
+  d6 ..x...x...x...x.
+  d7 X...............
+  b  1.1.3.1.1.1.3.1.
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---1---1---1---
+  c  x.x.x.x.x.x.x.x.
+section FILL2
+  d0 x...x...........
+  d4 ........xxxxxxxX
+  b  1.1.1.1.........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style HANDEL
+genre BAROQUE
+bpm 84
+swing 0
+kit 14
+bassinst 31
+chordinst 17
+tmode 1
+prog FANFARE
+lead HORN CALL
+section MAIN
+  d0 x.......x.......
+  d4 ....x.......x...
+  b  1-------1---3---
+  c  x--xx--xx--xx--x
+section VAR
+  d0 x...x...x...x...
+  d4 ..............xx
+  d7 X.......X.......
+  b  1---3---1---3---
+  c  x---x---x--xx--x
+section INTRO
+  d7 X...............
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x.......x.......
+  d4 ............xxxX
+  b  1---3---........
+  c  x--xx--x........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style PACHELBEL
+genre BAROQUE
+bpm 60
+swing 0
+kit 14
+bassinst 31
+chordinst 8
+tmode 2
+prog CANON
+lead CHORALE
+section MAIN
+  d6 x.......x.......
+  b  1---1---1---1---
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...............
+  d6 x.......x.......
+  b  1---1---1---1---
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x...............
+  d4 ............xxxX
+  b  1---1---........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style MOZART
+genre CLASSICAL
+bpm 120
+swing 0
+kit 14
+bassinst 60
+chordinst 5
+tmode 2
+prog CLASSIC 8
+lead ANTECEDENT
+section MAIN
+  d0 x.......x.......
+  d6 ....x.......x...
+  b  1---1---3---1---
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x...
+  d4 ..............x.
+  d7 X...............
+  b  1---3---1---3---
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  d6 x...x...x...x...
+  b  1---------------
+  c  x.x.x.x.x.x.x.x.
+section FILL2
+  d0 x.......x.......
+  d4 ............xxxX
+  b  1---1---........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style HAYDN
+genre CLASSICAL
+bpm 126
+swing 0
+kit 14
+bassinst 31
+chordinst 8
+tmode 1
+prog HALF CADENCE
+lead CLASSIC TURN
+section MAIN
+  d0 x.......x.......
+  d5 ..x...x...x...x.
+  b  1.1.3.1.1.1.3.1.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x...
+  d5 ..x...x...x...x.
+  d7 X...............
+  b  1.3.1.3.1.3.1.3.
+  c  x.x.xxx.x.x.xxx.
+section INTRO
+  d5 ..x...x...x...x.
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x...x...........
+  d4 ............x.xx
+  b  1.1.3.1.........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BEETHOVEN
+genre CLASSICAL
+bpm 108
+swing 0
+kit 14
+bassinst 31
+chordinst 8
+tmode 1
+prog MINOR PERIOD
+lead SIGH 2
+section MAIN
+  d0 x...x...x...x...
+  d1 ........x.......
+  b  1.1.1.1.1.1.1.1.
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x.x.x.x.x.x.x.x.
+  d1 ....x.......x...
+  d7 X.......X.......
+  b  1.1.3.1.1.1.3.1.
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  d0 x...............
+  d7 X...............
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x.x.x.x.........
+  d1 ........xxxxxxxX
+  b  1.1.1.1.........
+  c  x.x.x.x.........
+section END
+  d0 x.x.x...X.......
+  d1 x.x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style SCHUBERT
+genre CLASSICAL
+bpm 96
+swing 2
+kit 14
+bassinst 31
+chordinst 5
+tmode 2
+prog ROMANTIC 1
+lead ANSWER
+section MAIN
+  d6 x.......x.......
+  b  1-------1-------
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...............
+  d6 x...x...x...x...
+  b  1-------3-------
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---------------
+  c  x.x.x.x.x.x.x.x.
+section FILL2
+  d0 x...............
+  d4 ............xxxX
+  b  1-------........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style CHOPIN
+genre ROMANTIC
+bpm 66
+swing 1
+kit 14
+bassinst 31
+chordinst 5
+tmode 2
+prog CHROMATIC
+lead NOCTURNE
+section MAIN
+  d6 x...............
+  b  1-------3-------
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...............
+  d6 x.......x.......
+  d7 X...............
+  b  1-------3-----1-
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x...............
+  d4 ............xxxX
+  b  1---------------
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SCHUMANN
+genre ROMANTIC
+bpm 100
+swing 0
+kit 14
+bassinst 31
+chordinst 5
+tmode 1
+prog SECONDARY DOM
+lead RUBATO
+section MAIN
+  d6 x.......x.......
+  b  1-----1-1-----1-
+  c  x..x..x.x..x..x.
+section VAR
+  d0 x...............
+  d6 x...x...x...x...
+  b  1-----3-1-----3-
+  c  x.xx.xx.x.xx.xx.
+section INTRO
+  b  1---------------
+  c  x..x..x.........
+section FILL2
+  d0 x.......x.......
+  d4 ............xxxX
+  b  1-----1-........
+  c  x..x..x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style TCHAIKOVSKY
+genre ROMANTIC
+bpm 84
+swing 0
+kit 14
+bassinst 31
+chordinst 8
+tmode 1
+prog MINOR ROMANTIC
+lead ROMANTIC LEAP
+section MAIN
+  d0 x...............
+  d6 ....x.......x...
+  b  1-------1-------
+  c  x---x---x---x---
+section VAR
+  d0 x.......x.......
+  d4 ......x.......x.
+  d7 X...............
+  b  1-----1-1-------
+  c  x-x-x-x-x-x-x-x-
+section INTRO
+  d7 X...............
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x...x...........
+  d4 ..........xxxxxx
+  b  1-------........
+  c  x---x...........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style BRAHMS
+genre ROMANTIC
+bpm 72
+swing 0
+kit 14
+bassinst 31
+chordinst 8
+tmode 1
+prog ROMANTIC 1
+lead SIXTHS DOWN
+section MAIN
+  d0 x...............
+  d6 x.......x.......
+  b  1-----1-1-----1-
+  c  x--x--x-x--x--x-
+section VAR
+  d0 x.......x.......
+  d4 ..............x.
+  b  1-----3-1-----3-
+  c  x--x--x-x--x--xx
+section INTRO
+  b  1---------------
+  c  x--x--x---------
+section FILL2
+  d0 x.......x.......
+  d4 ............xxxX
+  b  1-----1-........
+  c  x--x--x-........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style DEBUSSY
+genre MODERN
+bpm 70
+swing 0
+kit 14
+bassinst 31
+chordinst 29
+tmode 2
+prog ADD COLOR
+lead IMPRESSION
+section MAIN
+  d6 x.......x.......
+  b  1---------------
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...............
+  d6 x...x...x...x...
+  d7 X...............
+  b  1-------3-------
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x...............
+  d4 ............xxxX
+  b  1---------------
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SATIE
+genre MODERN
+bpm 60
+swing 0
+kit 14
+bassinst 4
+chordinst 5
+tmode 1
+prog SATIE LIKE
+lead SATIE LINE
+section MAIN
+  d6 x...............
+  b  1---------------
+  c  ....x...x.......
+section VAR
+  d0 x...............
+  d6 x.......x.......
+  b  1-------1-------
+  c  ....x...x...x...
+section INTRO
+  b  1---------------
+  c  ....x...........
+section FILL2
+  d0 x...............
+  d4 ..............xx
+  b  1-------........
+  c  ....x...x.......
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style RAVEL
+genre MODERN
+bpm 72
+swing 0
+kit 14
+bassinst 60
+chordinst 32
+tmode 1
+prog PLANING
+lead FIFTHS SEQ
+section MAIN
+  d1 x.xxx.xxx.xxx.xx
+  b  1---1---1---1---
+  c  x---x---x---x---
+section VAR
+  d0 x...............
+  d1 x.xxx.xxx.xxx.xx
+  d6 ....x.......x...
+  d7 X...............
+  b  1-1-1-1-1-1-1-1-
+  c  x-x-x-x-x-x-x-x-
+section INTRO
+  d1 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...x...........
+  d1 ........xxxxxxxX
+  b  1---1---........
+  c  x---x...........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style JOPLIN
+genre MODERN
+bpm 100
+swing 1
+kit 2
+bassinst 4
+chordinst 62
+tmode 1
+prog RAGTIME
+lead SYNCOPATED
+section MAIN
+  d0 x.......x.......
+  d1 ....x.......x...
+  b  1-------3-------
+  c  ....x.......x...
+section VAR
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---3---1---3---
+  c  ....x...x...x...
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  ....x.......x...
+section FILL2
+  d0 x.......x.......
+  d1 ........o.o.xxxX
+  b  1-------........
+  c  ....x...........
+section END
+  d0 x.x.x...X.......
+  d1 x.x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style J.WILLIAMS
+genre FILM/GAME
+bpm 112
+swing 0
+kit 14
+bassinst 31
+chordinst 34
+tmode 1
+prog ADVENTURE
+lead HORN CALL
+section MAIN
+  d0 x.......x.......
+  d4 ..............x.
+  b  1---1---3---1---
+  c  x--x--x-x-------
+section VAR
+  d0 x...x...x...x...
+  d4 ..........xxxxxx
+  d7 X.......X.......
+  b  1---3---1---3---
+  c  x..x..x.x..x..x.
+section INTRO
+  d7 X...............
+  b  1---------------
+  c  x-------x-------
+section FILL2
+  d0 x.......x.......
+  d4 ..........xxxxxx
+  b  1---1---........
+  c  x--x--x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style HISAISHI
+genre FILM/GAME
+bpm 84
+swing 0
+kit 14
+bassinst 31
+chordinst 5
+tmode 2
+prog ROYAL ROAD
+lead MINIMAL SHIFT
+section MAIN
+  d6 x.......x.......
+  b  1---------------
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...............
+  d6 x...x...x...x...
+  b  1-------3-------
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x...............
+  d4 ............xxxX
+  b  1-------........
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style MORRICONE
+genre FILM/GAME
+bpm 90
+swing 0
+kit 2
+bassinst 4
+chordinst 15
+tmode 1
+prog MINOR TANGO
+lead TRESILLO
+section MAIN
+  d0 x.......x.......
+  d1 ....x.......x...
+  d6 ..x...x...x...x.
+  b  1-------1-------
+  c  x...x...x...x...
+section VAR
+  d0 x..x.x..x..x.x..
+  d1 ....x.......x...
+  d6 ..x...x...x...x.
+  d7 X...............
+  b  1---1---3---1---
+  c  x.xx.xx.x.xx.xx.
+section INTRO
+  d6 ..x...x...x...x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x.......x.......
+  d1 ........xxxxxxxX
+  b  1-------........
+  c  x...x...........
+section END
+  d0 x.x.x...X.......
+  d1 x.x.x...x.......
+  d7 ........X.......
+  b  1.1.1...1-------
+  c  x.x.x...x-------
+
+style ZIMMER
+genre FILM/GAME
+bpm 120
+swing 0
+kit 7
+bassinst 0
+chordinst 47
+tmode 1
+prog EPIC MINOR
+lead OSTINATO 8
+section MAIN
+  d0 x.......x.......
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x...
+  d1 ....x.......x...
+  d2 x.x.x.x.x.x.x.x.
+  d4 ..............xx
+  d7 X...............
+  b  1-------1-------
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  d2 x.x.x.x.x.x.x.x.
+  b  1---------------
+  c  x.x.x.x.x.x.x.x.
+section FILL2
+  d0 x.......x.......
+  d1 ........xxxxxxxX
+  b  1---------------
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SAKAMOTO
+genre FILM/GAME
+bpm 76
+swing 0
+kit 0
+bassinst 0
+chordinst 5
+tmode 1
+prog PLANING
+lead PENTA FOLK
+section MAIN
+  d0 x...............
+  d2 ....o.......o...
+  b  1---------------
+  c  x-------x-------
+section VAR
+  d0 x.......x.......
+  d2 ..o...o...o...o.
+  d7 X...............
+  b  1-------3-------
+  c  x---x---x---x---
+section INTRO
+  d2 ....o.......o...
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x...............
+  d1 ........o.o.xxxX
+  b  1---------------
+  c  x---x...........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style PIAZZOLLA
+genre TANGO/WORLD
+bpm 120
+swing 0
+kit 2
+bassinst 4
+chordinst 37
+tmode 1
+prog TANGO NUEVO
+lead TANGO MARCATO
+section MAIN
+  d0 x..x..x.x..x..x.
+  d1 ....x.......x...
+  d6 ..x...x...x...x.
+  b  1..1..1.1..1..1.
+  c  x..x..x.x..x..x.
+section VAR
+  d0 x..x..x.x..x..x.
+  d1 ....x..x....x..x
+  d3 ..............x.
+  d7 X...............
+  b  1..1..3.1..1..3.
+  c  x.xx.xx.x.xx.xx.
+section INTRO
+  d0 x..x..x.........
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x..x..x.........
+  d1 ........x.x.xxxX
+  b  1..1..1.........
+  c  x..x..x.........
+section END
+  d0 X...............
+  d1 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style VILLA-LOBOS
+genre TANGO/WORLD
+bpm 96
+swing 0
+kit 11
+bassinst 4
+chordinst 57
+tmode 1
+prog BOSSA DIM
+lead BOSSA LINE
+section MAIN
+  d0 x..x..x.x..x..x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1.....5.1.....5.
+  c  x..x..x..x..x..x
+section VAR
+  d0 x..x..x.x..x..x.
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  d7 X...............
+  b  1.....3.1.....5.
+  c  x.xx..x.x.xx..x.
+section INTRO
+  d4 ..x...x...x...x.
+  d6 x..x..x.x..x..x.
+  b  1---------------
+  c  x---------------
+section FILL2
+  d0 x..xx..x........
+  d4 ........x.x.xxxX
+  d6 x..x..x.........
+  b  1.....5.........
+  c  x..x............
+section END
+  d0 X...............
+  d4 x...............
+  d6 x...............
+  d7 X...............
+  b  1---------------
+  c  x---------------
+
+style SHANKAR
+genre TANGO/WORLD
+bpm 80
+swing 0
+kit 8
+bassinst 0
+chordinst 18
+tmode 2
+prog MYSTERY
+lead RAGA LINE
+section MAIN
+  d0 x...x...x...x...
+  d1 ..x.x.x...x.x.x.
+  b  1---------------
+  c  x.x.x.x.x.x.x.x.
+section VAR
+  d0 x...x...x...x...
+  d1 ..x.x.x.x.x.x.x.
+  d4 x.......x.......
+  d7 X...............
+  b  1-------5-------
+  c  xxxxxxxxxxxxxxxx
+section INTRO
+  b  1---------------
+  c  x---x---x---x---
+section FILL2
+  d0 x...x...........
+  d1 ........xxxxxxxX
+  b  1---------------
+  c  x.x.x.x.........
+section END
+  d0 X...............
+  d7 X...............
+  b  1---------------
+  c  x---------------

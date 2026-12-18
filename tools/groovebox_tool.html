@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oyoyotchi the Groove Box ツール</title>
+<style>
+ *{box-sizing:border-box}
+ html,body{height:100%;margin:0}
+ body{font-family:system-ui,sans-serif;background:#14151a;color:#e8e8ee;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+ [hidden]{display:none!important}
+ h1{font-size:20px} button{font-size:15px;min-height:44px;padding:10px 16px;margin:4px 6px 4px 0;border-radius:8px;border:0;background:#3b6cf6;color:#fff;cursor:pointer}
+ button:disabled{background:#444;color:#999;cursor:default} .box{background:#1f2129;border-radius:10px;padding:12px 16px;margin:14px 0}
+ progress{width:100%;height:14px;margin-top:8px} select{font-size:14px;min-height:36px;padding:6px;border-radius:6px;background:#2a2d38;color:#e8e8ee;border:1px solid #444}
+ label{margin-right:12px;font-size:14px;white-space:nowrap}
+ .dis{opacity:.4;pointer-events:none} audio{width:100%;margin-top:10px}
+ pre{background:#0c0d10;padding:10px;border-radius:8px;min-height:90px;white-space:pre-wrap;font-size:13px} small{color:#9aa}
+ /* 画面全体: 上のバー + 本体(演奏タブは画面いっぱい・スクロールなし。ほかのタブは中でスクロール) */
+ #bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:4px 8px;background:#1a1c23;border-bottom:1px solid #2c2f3a}
+ #bar button{min-height:36px;padding:4px 10px;margin:2px 0;font-size:14px}
+ #tabs{display:flex;gap:4px;flex-wrap:wrap} .tab{background:#2a2d38;margin:2px 0} .tab.cur{background:#3b6cf6}
+ .conn{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap} .conn button{margin:2px 0}
+ #main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column} #main.play{overflow:hidden}
+ .pg{flex:none;width:100%;max-width:640px;margin:0 auto;padding:0 16px 24px}
+ #tabPlay{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 6px 6px}
+ #kbBar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+ #kbBar button{min-height:36px;padding:4px 10px;margin:2px 0;font-size:14px}
+ #kbInfo,#kbHint{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 案内文は縮むだけ(折り返して演奏領域の高さを変えない) */
+ #kbRange{flex:none;position:relative;height:16px;margin:2px 0 4px;background:#2a2d38;border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+ #kbWin{position:absolute;top:0;bottom:0;background:#5b8cffaa;border-radius:6px}
+ #kbStage{flex:1;min-height:0;position:relative}
+ #kbBox{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+ #kbBox *{pointer-events:none}
+ #kbBox .w{position:absolute;background:#f4f4f6;border:1px solid #888;border-radius:0 0 6px 6px;color:#555;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+ #kbBox .b{position:absolute;background:#222;border:1px solid #000;border-radius:0 0 5px 5px;z-index:2}
+ #kbBox .p{position:absolute;border-radius:10px;background:#2a2d38;border:1px solid #666;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3vmin,18px)}
+ #kbBox .on{background:#5b8cff} #kbBox .w.on{color:#fff}
+ /* 操作パネル。★色の注意: ボタンの既定色(灰)を .pb 自身に --c として書くと、詳細度が .t-* より強くてトラック色が全部負ける(v32 の不具合)。既定色は var(--c,灰) のフォールバックにだけ書く。色=トラックの系統(DRUM橙 BASS青 CHRD緑 LEAD桃 / パッド・鍵盤まわり=シアン / ライブFX=紫 / サンプル=黄 / REC=赤 / 共通=灰)。ON=べた塗り+太字+●、OFF=暗い地に色の枠と文字(コントラストは layouttest で数値確認) */
+ #kbPanel{position:absolute;z-index:15;box-sizing:border-box;background:#1b1d25;border:1px solid #4a4f60;border-radius:10px;padding:8px 10px;overflow:auto;color:#e8eefc;font-size:14px}
+ #pnState{font-size:13px;color:#c9d2e6;margin-bottom:4px}
+ #pnBody{display:block} #kbPanel.pm-bottom #pnBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 14px;align-items:start}
+ .psec{margin:0 0 8px} .pst{font-size:12px;font-weight:700;letter-spacing:.08em;color:#9fb0d0;border-bottom:1px solid #3a4052;margin:0 0 4px;padding-bottom:2px}
+ #kbPanel .pr{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;align-items:center} #kbPanel .pr b{font-size:13px;color:#dbe3f5;font-weight:700;min-width:5.2em}
+ #kbPanel .pv{font-size:13px;min-width:4.6em;text-align:center;color:#f2f6ff;font-weight:700} #kbPanel .pv.pmx{min-width:0;font-size:12px;font-weight:400;color:#9fb0d0;text-align:left}
+ #kbPanel .pb{min-height:32px;padding:3px 9px;font-size:14px;margin:0;background:#262b38;color:var(--c,#c8cfdd);border:1px solid var(--c,#c8cfdd);border-radius:6px;cursor:pointer}
+ #kbPanel .pb.on{background:var(--c,#c8cfdd);color:var(--ct,#101218);font-weight:800;box-shadow:inset 0 0 0 2px #ffffff55}
+ #kbPanel .pb:disabled{opacity:.45;cursor:default} #kbPanel .pb.ci{outline:2px solid #ffb020}
+ .t-drum{--c:#ff9f43;--ct:#1d1000} .t-bass{--c:#4aa3ff;--ct:#00101f} .t-chrd{--c:#4cd48a;--ct:#00240f} .t-lead{--c:#ff6fb1;--ct:#33001a} .t-play{--c:#35d0d0;--ct:#002626} .t-fx{--c:#b58cff;--ct:#1a0033} .t-smp{--c:#f2ea4e;--ct:#1f1d00} .t-rec{--c:#ff7272;--ct:#120000} .t-ctl{--c:#c8cfdd;--ct:#101218}
+ #kbPanel .pr b.tl{color:var(--c)}
+ /* 1行に収める行(fit): 項目の幅は文字数に比例(style.flex)・折り返さず、横スクロールも出さない。格子の行(grid): ミキサーとFXつまみは列を固定 */
+ #kbPanel{--fitfs:13px} #kbPanel .pr.fit{flex-wrap:nowrap;gap:2px} #kbPanel .pr.fit>b{flex:0 0 49px;font-size:11px;min-width:0;overflow:hidden;white-space:nowrap} #kbPanel .pr.fit>.pb{min-width:0;padding:3px 1px;font-size:var(--fitfs);overflow:hidden;white-space:nowrap;text-overflow:clip} #kbPanel .pr.fit>.pv{min-width:0;font-size:var(--fitfs);white-space:nowrap}
+ #kbPanel .pr.grid{display:grid;grid-template-columns:52px minmax(0,1fr) 22px minmax(0,1fr) 30px;gap:4px;align-items:center} #kbPanel .pr.grid.knob{grid-template-columns:52px minmax(0,1fr) 40px}
+ #kbPanel .pr.grid>b{min-width:0;white-space:nowrap;overflow:hidden} #kbPanel .pr.grid>.ps{width:100%;max-width:none;min-width:0} #kbPanel .pr.grid>.pv{min-width:0;font-size:13px;white-space:nowrap} #kbPanel .ps{flex:1 1 74px;min-width:64px;max-width:150px;height:22px;accent-color:var(--c);margin:0}
+ /* 音色の3階層(枠 → カテゴリ → 音色)。枠=大きめのチップ / カテゴリ=区切り線の上の下線タブ / 音色=一段暗い枠の中(左端がトラック色の縦線)。色は枠のトラックに連動(.t-* を入れ物にも付ける) */
+#kbPanel .pr.tslots{gap:6px;margin:6px 0 12px} #kbPanel .pb.ts{min-height:38px;padding:4px 12px;font-size:14px;font-weight:700;border-radius:8px}
+#kbPanel .pr.ptabs{gap:2px;margin:0;padding-top:2px;border-bottom:1px solid #3a4052;align-items:flex-end} #kbPanel .pb.tab{min-height:30px;font-size:13px;padding:2px 10px;background:transparent;border-color:transparent;border-bottom:3px solid var(--c,#c8cfdd);border-radius:6px 6px 0 0}
+#kbPanel .pb.tab.on{background:var(--c,#c8cfdd);border-color:var(--c,#c8cfdd)}
+#kbPanel .pl{display:flex;flex-wrap:wrap;gap:4px;max-height:150px;overflow:auto;margin:0 0 4px;padding:8px;background:#12141a;border:1px solid #2c3140;border-left:4px solid var(--c,#c8cfdd);border-radius:0 0 8px 8px} #kbPanel .pl .pb{min-height:30px;font-size:13px;padding:2px 7px} #kbPanel .ptabs[hidden]+.pl{border-radius:8px}
+ #kbCfg{position:absolute;right:6px;top:44px;z-index:20;background:#1f2129;border:1px solid #555;border-radius:10px;padding:10px 12px;width:min(440px,calc(100% - 12px));max-height:calc(100% - 52px);overflow:auto;box-shadow:0 6px 24px #000a}
+ #kbCfg label{display:inline-block;margin:4px 12px 4px 0} .cfgsec{border-top:1px solid #444;margin-top:10px;padding-top:8px}
+ #kbFsExit{position:fixed;right:8px;top:8px;z-index:30;min-height:36px;padding:4px 12px;opacity:.85}
+ #toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);max-width:92%;background:#000c;padding:6px 12px;border-radius:8px;font-size:13px;z-index:40;pointer-events:none;white-space:pre-wrap}
+</style></head><body>
+<div id="bar">
+ <nav id="tabs"><button class="tab cur" id="tabBtnPlay">演奏</button><button class="tab" id="tabBtnSongs">曲</button><button class="tab" id="tabBtnLyrics">歌詞・歌</button><button class="tab" id="tabBtnExport">書き出し</button><button class="tab" id="tabBtnLog">ログ</button></nav>
+ <span class="conn"><button id="bConn">接続</button><button id="bConnUsb">接続 (WebUSB)</button><small id="st">未接続</small></span>
+</div>
+<div id="toast" hidden></div>
+<button id="kbFsExit" hidden>全画面を終わる</button>
+<div id="main" class="play">
+<section id="tabPlay">
+ <div id="kbBar">
+  <button id="kbDn" title="1オクターブ下へ">◀</button><b id="kbOct">C3 – C5</b><button id="kbUp" title="1オクターブ上へ">▶</button>
+  <button id="kbPanelBtn" hidden>操作</button><button id="kbOff">全OFF</button><button id="kbFull">全画面</button><button id="kbCfgBtn">設定</button>
+  <small id="kbInfo"></small><small id="kbHint"></small>
+ </div>
+ <div id="kbRange"><div id="kbWin"></div></div>
+ <div id="kbStage"><div id="kbBox" class="dis"></div><div id="kbPanel" hidden><div id="pnState"></div><div id="pnBody"></div></div></div>
+ <div id="kbCfg" hidden>
+  <b>演奏の設定</b> <button id="cfgClose" style="min-height:32px;padding:2px 10px">閉じる</button><br>
+  <label>1段のオクターブ数 <select id="cfgOct"><option value="auto" selected>自動</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></label>
+  <label>段数 <select id="cfgRows"><option value="auto" selected>自動</option><option value="1">1段</option><option value="2">2段</option><option value="3">3段</option></select></label>
+  <label>パッドの位置 <select id="cfgPad"><option value="auto" selected>自動</option><option value="left">左</option><option value="right">右</option><option value="top">上</option><option value="bottom">下</option><option value="none">なし</option></select></label>
+  <label>指をすべらせる <select id="cfgGlide"><option value="off" selected>しない</option><option value="on">する(グリッサンド)</option></select></label>
+  <label>操作パネル <select id="cfgPanel"><option value="auto" selected>自動</option><option value="right">右</option><option value="bottom">下</option><option value="none">なし</option></select></label>
+  <label>パッドの動き <select id="cfgPadsrc"><option value="dev" selected>本体と同じ</option><option value="drums">ドラム固定</option></select></label>
+  <label>ライブFX <select id="cfgFxmode"><option value="auto" selected>自動(マウス=切替 / タッチ=押している間)</option><option value="hold">押している間</option><option value="latch">切替(押すたびON/OFF)</option></select></label>
+  <label>強弱 <select id="kbVel"><option value="pos" selected>押した位置</option><option value="fix">固定</option></select></label>
+  <label>PCのキーボード <select id="cfgPc"><option value="on" selected>使う</option><option value="off">使わない</option></select></label>
+  <button id="cfgReset" style="min-height:32px;padding:2px 10px">初期設定に戻す</button><br>
+  <small>機器でGROOVE BOXを開いた状態で、画面をタッチして演奏します(複数指OK)。鍵盤=PLAYのPKEY音色(SMP KEYSモードならサンプル鍵盤)、パッド=ドラム8レーン(ch10)。機器がREC中なら演奏が曲に記録されます。強弱は<b>鍵/パッドを押した位置の高さ</b>(上=弱い、下=強い)。鍵の数と段数は画面の大きさに合わせて自動で決まります。<b>1段のオクターブ数</b>を選ぶと、鍵の横幅を直接決められます(数を減らすほど鍵は太くなります。1段のときは右端にCを1つ足します。画面に入らない指定は入る数に調整します)。上の細いバーをなぞると音域が動きます。<b>PCのキーボード</b>: 下の段 Z S X D C V G B H N J M , = 一番左のCから、上の段 Q 2 W 3 E R 5 T 6 Y 7 U I = そのオクターブ上。← → でオクターブ移動。</small>
+<div class="cfgsec"><b>MIDIコントローラーで演奏</b><br>
+ <small>PCにつないだUSB MIDIコントローラーの演奏を、機器へ転送して鳴らします(機器はGROOVE BOXを開いておく)。<b>ch1-9,11-16=鍵盤</b>(PLAYのPKEY音色 / SMP KEYSモードならサンプル鍵盤) / <b>ch10=ドラム</b>(GM配置: 36=KICK 38=SNARE 42=HAT 46=OPEN HAT 41-50=TOM 39=CLAP 49/51=CRASH)。REC中なら演奏が曲に記録されます。ドラムレーンにサンプルを割り当てていればサンプルが鳴ります。ブラウザはChrome/Edge。</small><br>
+ <label>移調 <select id="mOct"><option value="-2">-2オクターブ</option><option value="-1">-1オクターブ</option><option value="0" selected>±0</option><option value="1">+1オクターブ</option><option value="2">+2オクターブ</option></select></label>
+ <button id="bMidiIn" disabled>MIDI入力を開始</button><span id="mSt"></span></div>
+ </div>
+</section>
+<section id="tabSongs" class="pg" hidden>
+<div class="box"><b>全曲バックアップ / 復元</b> (ユーザー保存の6枠)<br>
+ <button id="bBackup" disabled>バックアップを保存 (.gbx)</button>
+ <button id="bRestore" disabled>バックアップから復元…</button><input type="file" id="fRestore" accept=".gbx" hidden>
+ <br><small>復元すると、機器の保存枠はすべて上書きされます。</small></div>
+<div class="box"><b>現在の曲</b> (GROOVE BOXで編集中の曲)<br>
+ <button id="bSong" disabled>曲を保存 (.gbsong)</button>
+ <button id="bLoad" disabled>曲を機器へ読み込み…</button><input type="file" id="fLoad" accept=".gbsong" hidden>
+ <button id="bMidi" disabled>MIDIファイルに書き出し (.mid)</button></div>
+</section>
+<section id="tabLyrics" class="pg" hidden>
+<div class="box"><b>歌詞</b> (歌声用)<br>
+ <small>機器の VOICE ページで歌声をONにすると、LEADの音符(タイを除く)1つにつき1文字ずつ、この歌詞で歌います。ひらがな/カタカナで入力(きゃ・しゅ等の拗音、っ、ん、ー、「、」=休み が使えます)。<b>「あ・い」のように「・」で結ぶと、2〜3文字が1つの音符で歌われます</b>(本体の五十音表の最下段「・」と同じ。「‿」「＋」も可)。最大136枠。本体の五十音表でも入力できます。<b>機器に送ると再生は止まります。</b></small><br>
+ <textarea id="lyrTx" rows="3" style="width:100%;box-sizing:border-box;background:#0c0d10;color:#e8e8ee;border:1px solid #444;border-radius:6px;padding:8px;font-size:16px" placeholder="例: ららら どれみ ふぁそらしど"></textarea><br>
+ <button id="bLyrGet" disabled>機器から読み込む</button><button id="bLyrSet" disabled>機器へ送る</button>
+ <label><input type="checkbox" id="lyrOn" checked> 送ったら歌声をONにする</label><span id="lyrInfo"></span></div>
+<div class="box"><b>歌のWAV → 曲データ</b> (実験的)<br>
+<small>人が歌ったWAV(<b>伴奏なし・1人</b>)から、メロディとリズムを取り出して LEAD の音符にし、歌声で歌わせる曲(.gbsong)を作ります。<b>伴奏は付きません</b>(曲を機器に入れてから、SOUND ページの STYLE などで足せます。STYLE を適用するとテンポが変わるので、テンポは直してください)。<b>重複しない小節は8種類まで</b>です(目安: 100BPMで約20秒。同じ小節の繰り返しは数えません)。録音するときは、下の「クリック音」を流しながら歌うとリズムが合います。声の特徴(歌い方・息づかい)は再現できません。</small><br>
+<input type="file" id="v2sFile" accept="audio/*,.wav"><span id="v2sInfo"></span><br>
+<label>テンポ <input type="number" id="v2sBpm" value="100" min="50" max="200" style="width:64px"> BPM</label><button id="v2sEst" type="button" disabled>推定</button>
+<label>最初の音の位置 <input type="number" id="v2sStart" value="0" min="0" max="15" style="width:52px"> ステップ</label><br>
+<label>取り込み範囲 <input type="number" id="v2sFrom" value="0" min="0" style="width:60px">〜<input type="number" id="v2sTo" value="" placeholder="最後" style="width:60px"> 秒</label>
+<label>音域 <select id="v2sOct"><option value="auto" selected>自動</option><option value="-24">-2オクターブ</option><option value="-12">-1オクターブ</option><option value="0">そのまま</option><option value="12">+1オクターブ</option><option value="24">+2オクターブ</option></select></label>
+<label>声 <select id="v2sPre"><option value="auto" selected>自動</option><option value="0">POP GIRL</option><option value="1">SWEET</option><option value="2">BOY</option><option value="3">MAN</option><option value="4">DEEP</option><option value="5">ROBOT</option><option value="6">WHISPER</option><option value="7">CHOIR</option></select></label><br>
+<textarea id="v2sLyr" rows="2" style="width:100%;box-sizing:border-box;background:#0c0d10;color:#e8e8ee;border:1px solid #444;border-radius:6px;padding:8px;font-size:16px" placeholder="歌詞(ひらがな)。音符1つにつき1音。空なら「ら」で歌います。息継ぎ(フレーズの切れ目)で空白か改行を入れると、フレーズごとに合わせるので、ずれが後ろへ伝わりません。例: われわれわ うちゅうじんだ ちきゅうじんわ みんなどれいだ"></textarea><br>
+<label><input type="checkbox" id="v2sHold"> 「ー」「っ」も音符として数える (ふつうは数えません: 前の音を伸ばす・つまるだけなので)</label><br>
+<button id="bV2S" disabled>変換</button><button id="bV2Ssave" disabled>曲を保存 (.gbsong)</button><button id="bV2Ssend" disabled>機器へ送る</button><br>
+<label>クリック音 <input type="number" id="v2sMetBars" value="8" min="1" max="32" style="width:52px"> 小節 (上のテンポ、先頭に1小節のカウント付き)</label><button id="bV2Smet" type="button">クリック音を作る (.wav)</button>
+<pre id="v2sOut" style="min-height:40px"></pre></div>
+</section>
+<section id="tabExport" class="pg" hidden>
+<div class="box"><b>WAV書き出し</b> (録音)<br>
+ <small>機器で GROOVE BOX を開き、書き出したい曲を読み込んだ状態で押します。曲を頭から<b>実時間で再生しながら</b>録音します(機器のスピーカーからも音が出ます)。ミュート/ソロもそのまま反映されるので、トラック単位の書き出しもできます。</small><br>
+ <label>繰り返し <select id="wLoops"><option value="1">1回</option><option value="2" selected>2回</option><option value="4">4回</option><option value="8">8回</option></select></label>
+ <label>余韻 <select id="wTail"><option value="500">0.5秒</option><option value="2000" selected>2秒</option><option value="4000">4秒</option></select></label>
+ <label><input type="checkbox" id="wNorm" checked> 音量を最大化 (ピーク -1dB)</label><br>
+ <button id="bWav" disabled>WAVに書き出し (.wav)</button><button id="bWavStop" disabled>中止</button>
+ <progress id="wProg" value="0" max="1" hidden></progress><audio id="wAud" controls hidden></audio></div>
+</section>
+<section id="tabLog" class="pg" hidden>
+<h1>🎛 Oyoyotchi the Groove Box ツール</h1>
+<small>Chrome / Edge で開き、GROOVE BOX をUSBでつないでください(PCでもAndroidでも可)。機器の電源が入って、タイトル画面か GROOVE BOX が出ている状態で使います。</small>
+<br><small id="diag"></small>
+<div class="box"> <details><summary><small>接続のヒント (Android / つながらないとき)</small></summary><small>通常は左のボタン(Web Serial)。<b>Androidで機器が候補に出ない/つながらない場合は右のボタン(WebUSB)</b>を使います。Androidは、スマホ側の端子が1つなので、MIDIコントローラーも使うときはUSBハブ(OTG対応)が必要です。ページは https:// で開いてください(file:// や content:// だと機能が無効になることがあります)。</small></details></div>
+<pre id="log"></pre>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id); const log=s=>{$('log').textContent+=s+'\n';try{toast(s)}catch(_){}};
+let port,reader,writer,verStr='',kbVer=false,kbVer6=false,rx=new Uint8Array(0); const enc=new TextEncoder();
+const cat=(a,b)=>{const c=new Uint8Array(a.length+b.length);c.set(a);c.set(b,a.length);return c};
+// 受信は pumpStart() が1か所で読み続けて rx に溜める。待つ側は「溜まるのを待つ」だけ(問い合わせがタイムアウトしても、遅れて来た返事を二重に読んだり取りこぼしたりしない)
+let rxErr=null,rxWait=[];
+const rxWake=()=>{const w=rxWait;rxWait=[];w.forEach(f=>f())};
+function pumpStart(){rxErr=null;const rd=reader;(async()=>{try{for(;;){const {value,done}=await rd.read();if(rd!==reader)return;if(done){rxErr=new Error('切断されました');break}rx=cat(rx,value);rxWake()}}catch(e){if(rd===reader)rxErr=e}rxWake()})()}
+async function fill(n){while(rx.length<n){if(rxErr)throw rxErr;await new Promise(r=>rxWait.push(r))}}
+const rxTimed=ms=>new Promise(r=>{const t=setTimeout(r,ms);if(t&&t.unref)t.unref();rxWait.push(()=>{clearTimeout(t);r()})});
+async function readBytes(n){await fill(n);const r=rx.slice(0,n);rx=rx.slice(n);return r}
+async function readLine(){for(;;){const i=rx.indexOf(10); if(i>=0){const s=new TextDecoder().decode(rx.slice(0,i)).trim();rx=rx.slice(i+1);return s} await fill(rx.length+1)}}
+async function send(x){await writer.write(typeof x==='string'?enc.encode(x):x)}
+let busy=0,devBusy=0,devQ=Promise.resolve();
+// devReq(line,期待する形,ms): 1つずつ順番に送り、期待する形の行が来るまで読み捨てる。転送中(busy)なら 'busy' で断る。タイムアウトは 'timeout'(受信は取り消しではなく待つだけ)
+function devReq(line,re,ms){const run=async()=>{if(busy||!writer)throw new Error('busy');devBusy++;try{await send(line+'\n');const end=Date.now()+ms;for(;;){const i=rx.indexOf(10);if(i>=0){const t=new TextDecoder().decode(rx.slice(0,i)).trim();rx=rx.slice(i+1);if(re.test(t))return t;continue}if(rxErr)throw rxErr;const left=end-Date.now();if(left<=0)throw new Error('timeout');await rxTimed(left)}}finally{devBusy--}};const p=devQ.then(run,run);devQ=p.catch(()=>{});return p}
+const devIdle=async()=>{while(devBusy)await new Promise(r=>{const t=setTimeout(r,4);if(t&&t.unref)t.unref()})};
+async function cmdGet(c){busy++;try{await devIdle();rx=new Uint8Array(0);await send(c+'\n');const h=(await readLine()).split(' ');if(h[0]!==c)throw new Error('応答エラー: '+h.join(' '));return await readBytes(parseInt(h[1]))}finally{busy--}}
+async function cmdPut(c,data){busy++;try{await devIdle();rx=new Uint8Array(0);await send(c+' '+data.length+'\n');await send(data);const r=await readLine();if(r!=='OK')throw new Error('機器からの応答: '+r)}finally{busy--}}
+function save(bytes,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:type||'application/octet-stream'}));a.download=name;a.click()}
+const ts=()=>new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
+function enable(on){v2sConn=on;if(typeof v2sUpd==='function')v2sUpd();['bBackup','bRestore','bSong','bLoad','bMidi','bWav','bMidiIn','bLyrGet','bLyrSet'].forEach(i=>$(i).disabled=!on);$('kbBox').classList.toggle('dis',!(on&&kbVer));kbConn=on;kbHintUpd();wlSet(curTab==='Play'&&on)}
+// ---- WebUSB経由のシリアル(CDC-ACM)。Androidなど Web Serial の USB対応が不十分な環境用 ----
+//  navigator.serial と同じ形 (readable.getReader().read() / writable.getWriter().write()) に包む
+class UsbSer{
+  constructor(dev){this.dev=dev;this.q=[];this.wait=null;this.alive=false;this.wq=Promise.resolve();this.err=null;
+    this.readable={getReader:()=>({read:()=>this._read()})};this.writable={getWriter:()=>({write:u=>this._write(u)})}}
+  async open(){
+    const d=this.dev;await d.open();if(!d.configuration)await d.selectConfiguration(1);
+    let ctl=null,dat=null;
+    for(const itf of d.configuration.interfaces)for(const a of itf.alternates){
+      if(a.interfaceClass===0x02&&a.interfaceSubclass===0x02&&ctl===null)ctl=itf.interfaceNumber;
+      if(a.interfaceClass===0x0A&&dat===null){const i=a.endpoints.find(e=>e.direction==='in'&&e.type==='bulk'),o=a.endpoints.find(e=>e.direction==='out'&&e.type==='bulk');
+        if(i&&o)dat={n:itf.interfaceNumber,alt:a.alternateSetting,i:i.endpointNumber,o:o.endpointNumber}}}
+    if(!dat)throw new Error('この機器にはシリアル(CDC)のインターフェースがありません。別の機器を選んでいませんか?');
+    try{if(ctl!==null)await d.claimInterface(ctl);await d.claimInterface(dat.n);if(dat.alt)await d.selectAlternateInterface(dat.n,dat.alt)}
+    catch(e){throw new Error('USBインターフェースを確保できません (他のアプリが使用中かも): '+e.message)}
+    this.ctl=ctl;this.dat=dat;
+    if(ctl!==null){                                                                                  // 115200 8N1 と DTR/RTS をON (機器のSerialはDTRが立つまで送信しない)
+      await d.controlTransferOut({requestType:'class',recipient:'interface',request:0x20,value:0,index:ctl},new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8]));
+      await d.controlTransferOut({requestType:'class',recipient:'interface',request:0x22,value:0x03,index:ctl})}
+    this.alive=true;this._pump();
+    navigator.usb.addEventListener('disconnect',e=>{if(e.device===d)this._die(new Error('切断されました'))})
+  }
+  async _pump(){
+    while(this.alive){
+      try{const r=await this.dev.transferIn(this.dat.i,2048);
+        if(r.status==='ok'&&r.data&&r.data.byteLength)this._push(new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength));
+        else if(r.status==='stall')await this.dev.clearHalt('in',this.dat.i)}
+      catch(e){this._die(e)}}
+  }
+  _push(u){if(this.wait){const w=this.wait;this.wait=null;w({value:u,done:false})}else this.q.push(u)}
+  _die(e){if(!this.alive)return;this.alive=false;this.err=e;if(this.wait){const w=this.wait;this.wait=null;w({value:undefined,done:true})}}
+  _read(){if(this.q.length)return Promise.resolve({value:this.q.shift(),done:false});if(!this.alive)return Promise.resolve({value:undefined,done:true});return new Promise(r=>{this.wait=r})}
+  _write(u){const d=this.dev,o=this.dat.o;                                                          // 書き込みは順番通りに直列化(MIDI転送とコマンドが混ざらないように)
+    this.wq=this.wq.then(async()=>{for(let k=0;k<u.length;k+=1024){const r=await d.transferOut(o,u.subarray(k,k+1024));if(r.status!=='ok')throw new Error('USB送信エラー: '+r.status)}});
+    return this.wq}
+}
+async function handshake(){
+  rx=new Uint8Array(0);pumpStart();await send('V\n');const v=await readLineT(4000);
+  if(!/^GBX/.test(v))throw new Error('GROOVE BOX ではない機器です ('+v+')');
+  verStr=v;$('st').textContent=' 接続OK: '+v;enable(true);const ver=parseInt(v.split(' ')[1])||1;
+  if(ver<2){$('bWav').disabled=true;log('この機器のファームは WAV書き出しに未対応です (GBX 2 以上が必要)')}$('bMidiIn').disabled=ver<3;$('bLyrGet').disabled=$('bLyrSet').disabled=ver<4;kbVer=ver>=3;kbVer6=ver>=6;$('kbBox').classList.toggle('dis',!kbVer);log('接続しました ('+v+')');devStart()}
+$('bConn').onclick=async()=>{try{
+  if(!navigator.serial)throw new Error('このブラウザは Web Serial に未対応です。右の「WebUSB」ボタンを使ってください');
+  port=await navigator.serial.requestPort();await port.open({baudRate:115200});writer=port.writable.getWriter();reader=port.readable.getReader();await handshake()}catch(e){log('接続失敗: '+e.message)}};
+$('bConnUsb').onclick=async()=>{try{
+  if(!navigator.usb)throw new Error('このブラウザは WebUSB に未対応です (https:// で開いていますか?)');
+  const dev=await navigator.usb.requestDevice({filters:[]});port=new UsbSer(dev);await port.open();writer=port.writable.getWriter();reader=port.readable.getReader();await handshake()}
+  catch(e){log('接続失敗: '+(e.name==='NotFoundError'?'機器が選択されませんでした':e.message))}};
+// 環境診断(スマホで「なぜ出ないか」を確認するため)
+(()=>{const m=(navigator.userAgent||'').match(/Chrome\/(\d+)/);const y=x=>x?'○':'×';
+  $('diag').textContent='環境: Chrome '+(m?m[1]:'?')+' / Web Serial '+y(navigator.serial)+' / WebUSB '+y(navigator.usb)+' / Web MIDI '+y(navigator.requestMIDIAccess)+' / 安全なページ '+y(typeof window!=='undefined'&&window.isSecureContext)})();
+$('bBackup').onclick=async()=>{try{const d=await cmdGet('D');save(cat(enc.encode('GBX1'),d),'groovebox_'+ts()+'.gbx');log('バックアップを保存しました ('+d.length+' bytes)')}catch(e){log(e.message)}};
+$('bRestore').onclick=()=>$('fRestore').click();
+$('fRestore').onchange=async e=>{try{const b=new Uint8Array(await e.target.files[0].arrayBuffer());if(new TextDecoder().decode(b.slice(0,4))!=='GBX1')throw new Error('このファイルは .gbx ではありません');
+  await cmdPut('R',b.slice(4));log('復元しました。機器を再起動すると反映されます')}catch(err){log(err.message)}e.target.value=''};
+$('bSong').onclick=async()=>{try{const d=await cmdGet('C');save(d,'song_'+ts()+'.gbsong');log('現在の曲を保存しました')}catch(e){log(e.message)}};
+$('bLoad').onclick=()=>$('fLoad').click();
+$('fLoad').onchange=async e=>{try{await cmdPut('L',new Uint8Array(await e.target.files[0].arrayBuffer()));log('曲を機器へ読み込みました')}catch(err){log(err.message)}e.target.value=''};
+$('bMidi').onclick=async()=>{try{const d=await cmdGet('C');save(songToMidi(d),'song_'+ts()+'.mid','audio/midi');log('MIDIを書き出しました')}catch(e){log(e.message)}};
+
+// ---- WAV書き出し: 機器が曲を実時間で再生しながら送ってくる 32kHz/16bit のPCM(モノ。パンを使う曲はステレオ)を .wav に包む ----
+//  プロトコル: "W <周回> <余韻ms>" -> "W <推定数(フレーム)> <rate> [2]" (末尾の2=ステレオ: パン/WIDEを使う曲。K の n は int16 の個数で L,R,L,R… の交互) / "G"でチャンク要求 -> "K <n>"+n個のint16(LE) / "K 0"で終了 / "X"で中止
+let wavAbort=false;
+const readLineT=(ms)=>Promise.race([readLine(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('機器からの応答がありません。USBを挿し直して「機器に接続」からやり直してください')),ms))]);
+function makeWav(pcm,rate,ch){ch=ch||1;const n=pcm.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2*ch,true);v.setUint16(32,2*ch,true);v.setUint16(34,16,true);   // ch=2ならステレオ(L,R交互)
+  w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,pcm[i],true);return new Uint8Array(v.buffer)}
+async function renderWav(loops,tailMs,onProg){
+  rx=new Uint8Array(0);wavAbort=false;await send('W '+loops+' '+tailMs+'\n');
+  const h=(await readLineT(8000)).split(' ');
+  if(h[0]!=='W')throw new Error(h[0]==='ERR'?(h.slice(1).join(' ').startsWith('open')?'GROOVE BOX を開いて、曲を読み込んだ状態で実行してください':'機器: '+h.slice(1).join(' ')):'応答エラー: '+h.join(' '));
+  const est=parseInt(h[1]),rate=parseInt(h[2]),ch=h[3]==='2'?2:1,parts=[];let got=0,pending=0,stopSent=false;const WIN=4;
+  for(let i=0;i<WIN;i++){await send('G\n');pending++}
+  for(;;){
+    const k=(await readLineT(15000)).split(' ');
+    if(k[0]==='CANCEL')return null;
+    if(k[0]!=='K')throw new Error('機器: '+k.join(' ')+(k[1]==='timeout'?' (PCの応答が遅すぎました)':''));
+    const n=parseInt(k[1]);pending--;
+    if(n===0)break;
+    const d=await readBytes(n*2);parts.push(d);got+=n;onProg(got/ch,est);
+    if(wavAbort){if(!stopSent){stopSent=true;await send('X\n')}}else{await send('G\n');pending++}
+  }
+  if(wavAbort)return null;
+  const pcm=new Int16Array(got);let o=0;for(const p of parts){const dv=new DataView(p.buffer,p.byteOffset,p.byteLength);for(let i=0;i<p.byteLength;i+=2)pcm[o++]=dv.getInt16(i,true)}
+  return {pcm,rate,ch};
+}
+$('bWavStop').onclick=()=>{wavAbort=true;$('bWavStop').disabled=true;log('中止しています…')};
+$('bWav').onclick=async()=>{
+  const loops=+$('wLoops').value,tail=+$('wTail').value,norm=$('wNorm').checked,pg=$('wProg');
+  busy++;await devIdle();let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(_){}enable(false);$('bWavStop').disabled=false;pg.hidden=false;pg.value=0;$('wAud').hidden=true;log('録音を開始します… (機器のスピーカーから曲が流れます)');
+  try{
+    const r=await renderWav(loops,tail,(g,e)=>{pg.max=Math.max(e,g);pg.value=g;$('st').textContent=' 録音中 '+(g/32000).toFixed(1)+' / '+(e/32000).toFixed(1)+' 秒'});
+    if(!r){log('中止しました');return}
+    let {pcm,rate,ch}=r,peak=0;for(const x of pcm)peak=Math.max(peak,Math.abs(x));
+    if(norm&&peak>0){const g=0.891*32767/peak;for(let i=0;i<pcm.length;i++)pcm[i]=Math.max(-32768,Math.min(32767,Math.round(pcm[i]*g)))}
+    const wav=makeWav(pcm,rate,ch),blob=new Blob([wav],{type:'audio/wav'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='groovebox_'+ts()+'.wav';a.click();
+    $('wAud').src=url;$('wAud').hidden=false;
+    log('WAVを保存しました ('+(pcm.length/ch/rate).toFixed(1)+'秒, '+rate+'Hz, 16bit '+(ch===2?'ステレオ':'モノ')+', '+(wav.length/1024|0)+'KB, 元のピーク '+Math.round(100*peak/32767)+'%'+(peak>=32767?' ※音割れ(クリップ)あり: MIXページのMSTR音量を下げて再録音してください':'')+')');
+  }catch(e){log('書き出し失敗: '+e.message)}
+  finally{busy--;try{if(wl)wl.release()}catch(_){}enable(true);$('bWavStop').disabled=true;pg.hidden=true;$('st').textContent=' 接続OK: '+verStr}
+};
+
+// ---- MIDIコントローラー入力 (Web MIDI) -> 機器へ "M <status> <d1> <d2>" を転送 ----
+let midiAcc=null,midiOn=false;
+const rawSend=(a,b,c)=>{if(busy||!writer)return;send('M '+a+' '+b+' '+c+'\n').catch(()=>{})};          // 機器へMIDIメッセージ転送(バイナリ転送中は止める)
+const rawLine=l=>{if(busy||!writer)return;send(l+'\n').catch(()=>{})};      // 応答のない1行(P)
+const midiSend=(a,b,c)=>{if(midiOn)rawSend(a,b,c)};
+function midiMsg(e){
+  const d=e.data;if(!d||d.length<2)return;const st=d[0];if(st>=0xF0)return;                       // システムメッセージ(クロック等)は無視
+  const ty=st&0xF0,ch=st&15;let a=d[1],b=d.length>2?d[2]:0;
+  if(ty===0x90||ty===0x80){if(ch!==9)a=Math.max(0,Math.min(127,a+12*(+$('mOct').value)));midiSend(st,a,b);$('mSt').textContent=' '+(ty===0x90&&b?'♪ '+a+' (ch'+(ch+1)+')':'')}
+  else if(ty===0xB0&&(a===120||a===123))midiSend(st,a,b);
+}
+function midiBind(){const names=[];midiAcc.inputs.forEach(i=>{i.onmidimessage=midiMsg;names.push(i.name)});$('mSt').textContent=names.length?' 入力: '+names.join(', '):' (MIDI入力機器が見つかりません。USBをつないでください)'}
+$('bMidiIn').onclick=async()=>{
+  if(midiOn){midiOn=false;if(writer)send('M 176 123 0\n').catch(()=>{});$('bMidiIn').textContent='MIDI入力を開始';$('mSt').textContent='';log('MIDI入力を停止しました');return}
+  try{if(!navigator.requestMIDIAccess)throw new Error('このブラウザはWeb MIDIに未対応です (Chrome/Edgeを使ってください)');
+    midiAcc=await navigator.requestMIDIAccess();midiAcc.onstatechange=midiBind;midiOn=true;midiBind();$('bMidiIn').textContent='MIDI入力を停止';log('MIDI入力を開始しました。機器でGROOVE BOXを開いて演奏してください')}
+  catch(e){log('MIDI入力に失敗: '+e.message)}
+};
+
+// ---- 画面の鍵盤とパッド (タッチ演奏): Web MIDIを通さず直接 "M ..." を送る ----
+//  配置は演奏領域(#kbBox)の大きさから playLayout() が座標で決める(鍵の幅・段数・パッドの位置)。
+//  指は領域全体で受けて、座標から hitTest() で鍵/パッドを決める(複数指・グリッサンドもこれで処理する)。
+const KB_TARGET=44,KB_MINW=28,KB_MAXOCT=9,KB_PADS=[['KICK',36],['SNARE',38],['HAT',42],['OPEN',46],['TOM',45],['CLAP',39],['PERC',56],['CRASH',49]],KB_WHITE=[0,2,4,5,7,9,11],KB_BLK=[1,1,0,1,1,1,0];
+const KB_DEF={oct:'auto',rows:'auto',pad:'auto',glide:'off',pc:'on',vel:'pos',panel:'auto',padsrc:'dev',fxmode:'auto',base:48};
+const KB_OK={oct:['auto','1','2','3','4','5','6','7','8'],rows:['auto','1','2','3'],pad:['auto','left','right','top','bottom','none'],glide:['off','on'],pc:['on','off'],vel:['pos','fix'],panel:['auto','right','bottom','none'],padsrc:['dev','drums'],fxmode:['auto','hold','latch']};
+const KB_LO=12,KB_HI=120;                                                                     // 表示する音域の下限/上限(MIDIノート。12=C0 120=C8)
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+function kbClean(o){const c=Object.assign({},KB_DEF);if(o&&typeof o==='object'){for(const k in KB_OK)if(KB_OK[k].includes(String(o[k])))c[k]=String(o[k]);if(Number.isFinite(+o.base))c.base=+o.base}c.base=clampN(Math.round(c.base/12)*12,KB_LO,KB_HI);return c}
+const kbName=n=>['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][n%12]+(Math.floor(n/12)-1);
+// 演奏領域 W x H(px)にパッドと鍵盤を置く。戻り値は全て座標(領域の左上が原点)。段は下から j=0,1,2(下の段が低い音。上の段は下の段の続き)
+function playLayoutCore(W,H,c){
+  c=kbClean(c);const target=KB_TARGET,GAP=6,RGAP=4,K=c.oct==='auto'?0:+c.oct;   // K: 1段のオクターブ数の指定(0=自動)
+  const place=p=>{
+    if(p==='none')return{pad:null,kb:{x:0,y:0,w:W,h:H}};
+    if(p==='left'||p==='right'){const pw=Math.round(clampN(W*.2,120,200));return{pad:{x:p==='left'?0:W-pw,y:0,w:pw,h:H,cols:2,rows:4},kb:{x:p==='left'?pw+GAP:0,y:0,w:W-pw-GAP,h:H}}}
+    const ph=Math.round(clampN(H*.2,96,170));return{pad:{x:0,y:p==='top'?0:H-ph,w:W,h:ph,cols:4,rows:2},kb:{x:0,y:p==='top'?ph+GAP:0,w:W,h:H-ph-GAP}}};
+  let pos=c.pad==='auto'?(W>=1.25*H?'left':'top'):c.pad,a=place(pos);
+  const padMin=q=>q&&Math.min((q.w-GAP*(q.cols-1))/q.cols,(q.h-GAP*(q.rows-1))/q.rows);
+  if(pos!=='none'&&(a.kb.h<100||a.kb.w<260||padMin(a.pad)<44)){pos='none';a=place('none')}   // 狭すぎるとき(鍵盤が100px未満・パッド1つが44px未満)はパッドをやめて鍵盤を優先
+  const kb=a.kb,nMax=Math.max(1,Math.floor(kb.w/target)),opts=[];
+  for(let r=1;r<=3;r++){                                                                      // 段数の候補。1段あたり k オクターブ
+    const rh=(kb.h-RGAP*(r-1))/r,kAuto=Math.max(1,Math.min(Math.floor((nMax-(r===1?1:0))/7),Math.floor(7/r)));   // 自動: 白鍵の幅が目標(44px)以上・全体で7オクターブまで
+    const kFit=Math.max(1,Math.floor((kb.w/KB_MINW-(r===1?1:0))/7)),k=K?Math.min(K,kFit):kAuto;                    // 手動: 指定のオクターブ数(白鍵の幅が28px未満になるなら入る数に減らす)
+    const nw=7*k+(r===1?1:0),ww=kb.w/nw,ok=!K||r*k<=KB_MAXOCT;                                                     // 手動のときは、全体で9オクターブ(C0〜C8)を超える段数は選ばない
+    opts.push({r,k,nw,ww,rh,ok,cut:!!K&&k<K,score:-10*r*k+Math.abs(Math.log(ww/target))+.3*Math.abs(Math.log(Math.max(rh,1)/clampN(3.6*ww,110,220)))})}
+  let pick;
+  if(c.rows!=='auto'){pick=opts[+c.rows-1];while(pick.r>1&&(pick.rh<70||!pick.ok))pick=opts[pick.r-2]}   // 手動の段数でも、鍵が低くなりすぎる/音域を超えるなら減らす
+  else{const okk=opts.filter(o=>o.ok),good=okk.filter(o=>o.rh>=120),pool=good.length?good:okk.filter(o=>o.rh>=70);pick=(pool.length?pool:[opts[0]]).reduce((m,o)=>o.score<m.score?o:m)}   // 自動: 鍵の高さ120px以上を保てる中で音域(段数×オクターブ)がいちばん広い組。同じなら幅が目標に近い組
+  const {r:rows,k,nw,ww,rh}=pick,cut=pick.cut||(c.rows!=='auto'&&rows<+c.rows),span=12*k*rows,lo=clampN(c.base,KB_LO,KB_HI-span),keys=[];
+  for(let j=0;j<rows;j++){
+    const y=kb.y+(rows-1-j)*(rh+RGAP),base=lo+12*k*j;
+    for(let i=0;i<nw;i++)keys.push({note:base+12*Math.floor(i/7)+KB_WHITE[i%7],black:false,row:j,x:kb.x+i*ww,y,w:ww,h:rh});
+    for(let i=0;i<nw-1;i++)if(KB_BLK[i%7])keys.push({note:base+12*Math.floor(i/7)+KB_WHITE[i%7]+1,black:true,row:j,x:kb.x+(i+1)*ww-ww*.31,y,w:ww*.62,h:rh*.62})}
+  const pads=[];
+  if(a.pad){const p=a.pad,cw=(p.w-GAP*(p.cols-1))/p.cols,ch=(p.h-GAP*(p.rows-1))/p.rows;
+    KB_PADS.forEach(([name,note],i)=>pads.push({name,note,idx:i,x:p.x+(i%p.cols)*(cw+GAP),y:p.y+Math.floor(i/p.cols)*(ch+GAP),w:cw,h:ch}))}
+  return{W,H,pos,cut,padRect:a.pad,kbRect:kb,rows,k,nw,ww,rh,lo,hi:keys.reduce((m,x)=>Math.max(m,x.note),0),span,keys,pads}}
+// 操作パネル(GBX 6): 演奏領域 W x H を 鍵盤+パッドの領域(box)と操作パネル(panel)に分ける。panel='right'/'bottom'/'drawer'(引き出し=鍵盤の上に重ねる。鍵盤の配置は変えない)/'none'
+// 戻り値は鍵盤とパッドの座標(box の左上が原点)に、box(演奏領域の中での位置)・panel(位置)・panelMode を足したもの。panelOn=false(GBX 5 以前)ならパネルなし=今までと同じ
+function playLayout(W,H,c,panelOn,hint){
+  c=kbClean(c);const GAP=6,mk=(mode,pr,bx)=>{const L=playLayoutCore(bx.w,bx.h,c);L.box=bx;L.panel=pr;L.panelMode=mode;return L};
+  if(!panelOn||c.panel==='none')return mk('none',null,{x:0,y:0,w:W,h:H});
+  let side=c.panel==='auto'?(W>=900&&W>=1.25*H?'right':'drawer'):c.panel;
+  if(side==='right'){const pw=Math.round(clampN(.26*W,280,340));if(W-pw-GAP>=420)return mk('right',{x:W-pw,y:0,w:pw,h:H},{x:0,y:0,w:W-pw-GAP,h:H});side='drawer'}
+  if(side==='bottom'){const ph=Math.round(clampN(hint>0?hint:300,150,.45*H));       // 下: 中身の高さ(hint=実測)に合わせる。画面の45%まで
+    if(H-ph-GAP>=220)return mk('bottom',{x:0,y:H-ph,w:W,h:ph},{x:0,y:0,w:W,h:H-ph-GAP});side='drawer'}
+  const pw=Math.round(clampN(.5*W,280,Math.max(280,Math.min(340,W))));return mk('drawer',{x:Math.max(0,W-pw),y:0,w:Math.min(pw,W),h:H},{x:0,y:0,w:W,h:H})}
+function hitTest(L,x,y){                                                                      // 座標 -> 鍵/パッド。黒鍵を先に調べる。f = 押した高さ(0=上 1=下)
+  if(!L)return null;
+  const inr=(r)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
+  for(const k of L.keys)if(k.black&&inr(k))return{kind:'key',note:k.note,f:(y-k.y)/k.h};
+  for(const k of L.keys)if(!k.black&&inr(k))return{kind:'key',note:k.note,f:(y-k.y)/k.h};
+  for(const p of L.pads)if(inr(p))return{kind:'pad',note:p.note,idx:p.idx,f:(y-p.y)/p.h};
+  return null}
+let cfg=kbClean(null),PL=null,kbConn=false;const kbHeld=new Map(),kbEls=new Map();             // kbHeld: 指/キーのid -> {kind,note,off:[status,note]|null}  kbEls: 'key60'/'pad36' -> 要素
+function kbSave(){try{if(typeof localStorage!=='undefined')localStorage.setItem('gbx_play',JSON.stringify(cfg))}catch(_){}}
+function kbLoad(){try{if(typeof localStorage!=='undefined'){const s=localStorage.getItem('gbx_play');if(s)cfg=kbClean(JSON.parse(s))}}catch(_){cfg=kbClean(null)}}
+const KB_UI={oct:'cfgOct',rows:'cfgRows',pad:'cfgPad',glide:'cfgGlide',pc:'cfgPc',vel:'kbVel',panel:'cfgPanel',padsrc:'cfgPadsrc',fxmode:'cfgFxmode'};
+function kbUiSet(){for(const k in KB_UI)$(KB_UI[k]).value=cfg[k]}
+const kbVelOf=f=>cfg.vel==='fix'?100:Math.round(30+97*clampN(f,0,1));                         // 上=30 下=127
+function kbMark(kind,note,on){const e=kbEls.get(kind+note);if(e)e.classList[on?'add':'remove']('on')}
+function kbRelease(id){const h=kbHeld.get(id);if(!h)return;kbHeld.delete(id);if(![...kbHeld.values()].some(v=>v.kind===h.kind&&v.note===h.note))kbMark(h.kind,h.note,false);if(h.dev)rawLine('P '+h.idx+' 0');else if(h.off)rawSend(h.off[0],h.off[1],0)}
+const padDev=()=>kbVer6&&cfg.padsrc==='dev';       // GBX 6: パッドは本体と同じ動き(P 命令)
+function kbPressAt(id,h){kbRelease(id);
+  if(h.kind==='pad'&&padDev()){rawLine('P '+h.idx+' 1');kbMark(h.kind,h.note,true);kbHeld.set(id,{kind:'pad',note:h.note,idx:h.idx,dev:true,off:null});return}
+  rawSend(h.kind==='pad'?0x99:0x90,h.note,h.v||kbVelOf(h.f));kbMark(h.kind,h.note,true);kbHeld.set(id,{kind:h.kind,note:h.note,off:h.kind==='pad'?null:[0x80,h.note]})}
+function kbPanic(){for(const id of [...kbHeld.keys()])kbRelease(id);pcHeld.clear();rawSend(176,123,0);if(fxMask){fxMask=0;pnFxUpd();devSet('fx',0)}}   // 押しっぱなし音を全部止める
+const kbOn=()=>kbVer&&!busy;
+function kbLabel(){
+  $('kbOct').textContent=kbName(cfg.base)+' – '+kbName(PL?PL.hi:cfg.base+24);
+  $('kbInfo').textContent=PL?PL.rows+'段 × '+PL.nw+'鍵('+PL.k+'オクターブ/段)・ パッド'+({left:'左',right:'右',top:'上',bottom:'下',none:'なし'})[PL.pos]+(PL.cut?' ・ 画面に入る数に調整':''):'';
+  const w=$('kbWin');if(PL){w.style.left=((cfg.base-KB_LO)/(KB_HI-KB_LO)*100)+'%';w.style.width=(PL.span/(KB_HI-KB_LO)*100)+'%'}}
+function kbHintUpd(){$('kbHint').textContent=kbVer?'':(kbConn?'この機器のファームはタッチ演奏に未対応です':'未接続: 「接続」を押し、機器はGROOVE BOXを開いてください')}
+function kbRelayout(){                                                                        // 演奏領域の大きさに合わせて鍵とパッドを作り直す(画面サイズ・設定・タブ切替・全画面のたびに)
+  const box=$('kbBox'),st=$('kbStage'),rs=st&&st.getBoundingClientRect?st.getBoundingClientRect():null,rb=box.getBoundingClientRect?box.getBoundingClientRect():null;
+  const r=rs&&rs.width>=100&&rs.height>=100?rs:rb;       // 本物のブラウザでは stage を測る(box はパネルのぶん縮むので)。stage が測れない環境(テストのモック)では box
+  if(!r||!(r.width>=100&&r.height>=100)){kbLabel();return false}
+  const pOn=kbVer6&&kbConn;PL=playLayout(r.width,r.height,cfg,pOn,pnHint);cfg.base=PL.lo;box.innerHTML='';kbEls.clear();pnLayout();
+  const add=(cls,o,txt,kind)=>{const e=document.createElement('div'),s=e.style;e.className=cls;s.left=o.x.toFixed(1)+'px';s.top=o.y.toFixed(1)+'px';s.width=o.w.toFixed(1)+'px';s.height=o.h.toFixed(1)+'px';e.dataset.note=o.note;if(txt)e.textContent=txt;box.appendChild(e);kbEls.set(kind+o.note,e)};
+  PL.keys.forEach(k=>add(k.black?'b':'w',k,!k.black&&k.note%12===0?kbName(k.note):'','key'));
+  PL.pads.forEach(p=>add('p',p,padLabel(p),'pad'));
+  for(const h of kbHeld.values())kbMark(h.kind,h.note,true);
+  kbLabel();pnMeasure();return true}
+function kbShift(d){cfg.base=clampN(cfg.base+d,KB_LO,KB_HI-(PL?PL.span:24));if(!kbRelayout())kbLabel();kbSave()}
+const kbPos=e=>{const r=$('kbBox').getBoundingClientRect();return hitTest(PL,e.clientX-(r.left||0),e.clientY-(r.top||0))};
+{const box=$('kbBox');
+ box.addEventListener('pointerdown',e=>{if(!kbOn())return;if(e.preventDefault)e.preventDefault();const h=kbPos(e);if(!h)return;try{box.setPointerCapture(e.pointerId)}catch(_){}kbPressAt(e.pointerId,h)});
+ box.addEventListener('pointermove',e=>{if(cfg.glide!=='on')return;const cur=kbHeld.get(e.pointerId);if(!cur||cur.kind!=='key'||!kbOn())return;const h=kbPos(e);if(h&&h.kind==='key'&&h.note!==cur.note)kbPressAt(e.pointerId,h)});   // グリッサンド: 指が隣の鍵に移ったら鳴らし替える
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>box.addEventListener(t,e=>kbRelease(e.pointerId)));
+ box.addEventListener('contextmenu',e=>e.preventDefault());
+ const rg=$('kbRange'),rset=e=>{if(!PL)return;const r=rg.getBoundingClientRect(),f=r.width>0?clampN((e.clientX-(r.left||0))/r.width,0,1):0;kbShift(Math.round((KB_LO+f*(KB_HI-KB_LO)-PL.span/2)/12)*12-cfg.base)};   // 音域バー: タッチした位置が窓の中心になる(オクターブ単位)
+ let rgOn=false;rg.addEventListener('pointerdown',e=>{rgOn=true;try{rg.setPointerCapture(e.pointerId)}catch(_){}rset(e)});rg.addEventListener('pointermove',e=>{if(rgOn)rset(e)});['pointerup','pointercancel'].forEach(t=>rg.addEventListener(t,()=>{rgOn=false}))}
+$('kbDn').onclick=()=>kbShift(-12);$('kbUp').onclick=()=>kbShift(12);$('kbOff').onclick=kbPanic;
+for(const k in KB_UI)$(KB_UI[k]).onchange=()=>{cfg[k]=$(KB_UI[k]).value;cfg=kbClean(cfg);kbSave();kbRelayout()};
+$('cfgReset').onclick=()=>{cfg=kbClean(null);kbUiSet();kbSave();kbRelayout()};
+$('kbCfgBtn').onclick=()=>{$('kbCfg').hidden=!$('kbCfg').hidden};$('cfgClose').onclick=()=>{$('kbCfg').hidden=true};
+// ---- PCのキーボードで弾く(物理キー位置で判定するのでJISでも同じ)。下の段の左端のCが画面の一番左(下段)のCに対応 ----
+const PC_LOW=['KeyZ','KeyS','KeyX','KeyD','KeyC','KeyV','KeyG','KeyB','KeyH','KeyN','KeyJ','KeyM','Comma','KeyL','Period','Semicolon','Slash'],PC_UP=['KeyQ','Digit2','KeyW','Digit3','KeyE','KeyR','Digit5','KeyT','Digit6','KeyY','Digit7','KeyU','KeyI','Digit9','KeyO','Digit0','KeyP'];
+const pcNote=(code,base)=>{let i=PC_LOW.indexOf(code);if(i>=0)return base+i;i=PC_UP.indexOf(code);return i>=0?base+12+i:-1};
+const pcHeld=new Map(),pcTyping=e=>{const t=e.target,n=t&&t.tagName;return n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||!!(t&&t.isContentEditable)};
+function pcDown(e){
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||cfg.pc!=='on'||curTab!=='Play'||pcTyping(e))return;
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){if(e.preventDefault)e.preventDefault();kbShift(e.code==='ArrowLeft'?-12:12);return}
+  const n=pcNote(e.code,cfg.base);if(n<0||n>127||!kbOn()||!PL)return;if(e.preventDefault)e.preventDefault();
+  pcHeld.set(e.code,'pc:'+e.code);kbPressAt('pc:'+e.code,{kind:'key',note:n,f:.7,v:100})}
+function pcUp(e){const id=pcHeld.get(e.code);if(id){pcHeld.delete(e.code);kbRelease(id)}}
+if(document.addEventListener){document.addEventListener('keydown',pcDown);document.addEventListener('keyup',pcUp)}
+// ---- 操作パネル(GBX 6): 本体の状態を Q で追いかけ、ボタンは T で「本体のボタンと同じ処理」をさせる。パッドは P(本体の物理パッドと同じ動き) ----
+//  名前表は本体のソース(tables.h SCNAME / b3_groove.ino FXL・PM・MIXN)と一致をテストで守る
+const SC_NAMES=['MAJOR','MINOR','DORIAN','MIXOLYD','PENT MAJ','PENT MIN','BLUES','HARM MIN','MIYAKO JP','YO JP','IN JP','RYUKYU JP','PELOG BALI','HIJAZ ARAB','BHAIRAV IN','WHOLE TONE','HUNGARIAN','LYDIAN','PHRYGIAN'];
+const songKeys=[],NOTEN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],CHM_NAMES=['MONO','CHORD','ARP'],PM_TC=['drum','play','play','smp','smp'],PAD_KINDS=[['DRUMS',0,'drum'],['SAMPLES',3,'smp']],KB_NAMES=['KEYS','SMP KEYS'],KB_TC=['play','smp'],FX_TC=['fx','fx','fx','fx','fx','fx','drum','bass'];      // パッド種別とライブFXの色(DRUMS=ドラム / KEYS・SPLIT=パッドの鍵盤 / SAMPLES・SMP KEYS=サンプル。-DR=ドラムを抜く / -BS=ベースを抜く)
+const MIX_NAMES=['DRUM','BASS','CHRD','LEAD','PAD'],MIX_TC=['drum','bass','chrd','lead','play'],FXK_NAMES=['DIST','CRSH','FILT','DLY','D.TM','REV'],FXK_MAX=[3,3,8,4,3,4],DTN=['1/16','1/8','1/8.','1/4'],WIDEN=['OFF','DLY','DLY+REV'],PANN=['L2','L1','C','R1','R2'];     // MIXページとFXページの名前・範囲(本体の MIXN / FXN / FXMAX / DTN / WIDEN / PANN と一致をテストで守る)
+const FX_NAMES=['DLY','FLT','REV','DST','CRS','DUB','-DR','-BS'],PM_NAMES=['DRUMS','KEYS','SPLIT','SAMPLES','SMP KEYS'],TR_NAMES=['DRUM','BASS','CHRD','LEAD'],RT_NAMES=['BASS','CHRD','LEAD'];
+// 音色・キット・サンプルの名前とカテゴリ(tables.h の INST / INST_CAT / ICATN / KNAME / KIT_CAT / KCATN と samples.h の SMPNAME から。一致はテストで守る。番号は本体に保存される番号)
+const INST_NAMES=["SUB BASS","SYNTH BASS","ACID BASS","FUNK BASS","ACOUS BASS","PIANO","E.PIANO","ORGAN","STRINGS","WARM PAD","SAW LEAD","CHIP LEAD","PLUCK","FLUTE","MUSIC BOX","GUITAR","NES TRI","BRASS","SITAR","KOTO","SHAMISEN","ERHU","OUD","HARPSICHRD","ACCORDION","STEEL DRUM","KALIMBA","GAMELAN","BAGPIPE","HARP","VIOLIN","CELLO","CLARINET","OBOE","FR.HORN","TRUMPET","SAX","BANDONEON","SHAKUHACHI","CELESTA","CLAV","VIBES","SLAP BASS","REESE BASS","WOBBLE","PULSE BASS","FRETLESS","SYNTH STR","CHOIR","GLASS PAD","SAW PAD","SQUARE LD","MONO LEAD","SUPERSAW","WHISTLE","GLOCKEN","TUBE BELL","NYLON GTR","BANJO","MUTED GTR","PIZZICATO","CHURCH ORG","HONKY PNO"],INST_CAT=[0,0,0,0,0,1,1,1,2,2,3,3,4,5,4,4,3,5,4,4,4,5,4,1,5,4,4,4,5,4,5,5,5,5,5,5,5,5,5,1,1,1,0,0,0,0,0,2,2,2,2,3,3,3,3,4,4,4,4,4,4,1,1],ICATN=["BASS","KEYS","PAD","SYNTH","PLUCK","WIND/BOW"];
+const KIT_NAMES=["808","909","ACOUSTIC","LO-FI","ROCK","8-BIT","LATIN","TAIKO","TABLA","AFRO","BRUSH","SAMBA","707","TRAP","ORCHESTRA","ELECTRO","BREAKS","LINN","GATED","CAJON"],KIT_CAT=[0,0,1,2,1,2,3,3,3,3,1,3,0,0,1,0,0,2,2,3],KCATN=["ELECTRONIC","ACOUSTIC","RETRO","WORLD"],SMP_NAMES=["BOOM","CHIME","HIT","LASER","PLUCK","SNAP","VOX","ZAP"];
+let devQs=null,devNames=null,devNameKey='',devFails=0,devTimer=null,fxMask=0,panelOpen=false,pnBuilt=false,toneSlot=1,toneInit=false;const devTouch={},pnBtns={},pnEl={},pnSl={},toneCat=[0,0,0,0,0,0],pnTone={cats:[],items:[]};
+function parseQ(l){const m={};String(l).split(' ').slice(1).forEach(t=>{const i=t.indexOf('=');if(i>0)m[t.slice(0,i)]=t.slice(i+1)});
+  const n=k=>m[k]===undefined?NaN:+m[k],L=k=>m[k]===undefined?[]:m[k].split(',').map(Number);
+  return{gb:n('gb'),rm:n('rm')||0,pg:n('pg'),pl:n('pl'),rec:n('rec'),rt:n('rt'),ci:n('ci'),pm:n('pm'),sc:n('sc'),oc:n('oc'),arp:n('arp'),mu:n('mu'),so:n('so'),fx:n('fx'),bpm:n('bpm'),ov:n('ov'),ps:n('ps'),pn:n('pn'),ky:n('ky'),sp:n('sp'),v:L('v'),in:L('in'),sb:n('sb'),sk:n('sk'),pan:L('pan'),wide:n('wide'),fxv:L('fxv'),kb:n('kb'),swg:n('swg'),ss:n('ss'),cl:n('cl'),la:n('la'),lb:n('lb'),tm:n('tm')}}
+const fxModeOf=e=>cfg.fxmode==='hold'||cfg.fxmode==='latch'?cfg.fxmode:(e&&e.pointerType==='mouse'?'latch':'hold');       // 自動: マウスは切替(同時押しできないので)、タッチ・ペンは押している間
+const qOk=()=>!!(devQs&&devQs.gb===1&&!devQs.rm),qv=(k,d)=>qOk()?devQs[k]:d;
+// 楽観的に画面へ先に反映(触ってから600msは、本体から来た同じ項目の値で上書きしない)
+function devOpt(k,v){const q=devQs;if(!q||q.gb!==1||k==='pv'||k==='key')return;const f=({play:'pl',vol:'v',inst:'in',swing:'swg',click:'cl'})[k]||k;devTouch[f]=Date.now();if(k==='vol')q.v[v[0]]=v[1];else if(k==='pan')q.pan[v[0]]=v[1];else if(k==='fxv')q.fxv[v[0]]=v[1];else if(k==='inst')q['in'][v[0]]=v[1];else q[f]=v[0]}
+function devSet(key,...vals){if(!kbVer6||!writer)return Promise.resolve(false);devOpt(key,vals);panelSync();
+  return devReq(['T',key,...vals].join(' '),/^(OK|ERR)/,1200).then(r=>{if(r!=='OK'){toast('機器: '+r);for(const k in devTouch)delete devTouch[k]}return r==='OK'}).catch(e=>{toast('操作できませんでした ('+e.message+')');for(const k in devTouch)delete devTouch[k];return false})}
+async function devPoll(){if(!kbVer6||!kbConn||busy||curTab!=='Play')return;
+  try{const q=parseQ(await devReq('Q',/^Q /,800));devFails=0;
+    if(!devQs||q.gb!==1||devQs.gb!==1)devQs=q;else{const now=Date.now();for(const k in q){const tk=devTouch[k];if(tk&&now-tk<600)continue;devQs[k]=q[k]}}
+    if(devQs.gb===1&&fxMask){const tk=devTouch.fx;if(!(tk&&Date.now()-tk<600)){const lost=fxMask&~(q.fx|0);if(lost){fxMask&=~lost;pnFxUpd()}}}      // 本体が(1.5秒の安全装置などで)離したFXは、切替のまま残さない
+    if(q.gb===1&&!q.rm){const nk=[q.pm,q.sc,q.oc,q.ky,q.sb].join();if(nk!==devNameKey){const r=await devReq('QP',/^(QP |ERR)/,800);if(r.startsWith('QP ')){devNames=r.slice(3).split(',').map(x=>x.replace(/_/g,' '));devNameKey=nk;padLabels()}}}
+    panelSync()}catch(e){devFails++;if(devFails===3){devQs=null;panelSync()}}}
+function devSched(){clearTimeout(devTimer);if(rxErr||!kbVer6)return;devTimer=setTimeout(async()=>{await devPoll();devSched()},devFails>=3?700:250);if(devTimer&&devTimer.unref)devTimer.unref()}
+function devStart(){if(!kbVer6)return;devFails=0;devQs=null;devNames=null;devNameKey='';toneInit=false;devSmp=null;pnBuild();devSched();kbRelayout();panelSync();devAskSmp(0)}
+// サンプルの数と名前を本体に聞く(samples.h を作り直しても、ツールを変えなくてよい)。失敗したら2回までやり直す
+function devAskSmp(n){devReq('QS',/^QS /,1500).then(r=>{smpSet(r.slice(3).split(',').map(x=>x.replace(/_/g,' ')))}).catch(()=>{if(n<2&&kbVer6){const t=setTimeout(()=>devAskSmp(n+1),1500);if(t&&t.unref)t.unref()}})}
+const padLabel=p=>padDev()?((devNames&&devNames[p.idx])||('P'+(p.idx+1))):p.name;
+function padLabels(){if(!PL)return;for(const p of PL.pads){const e=kbEls.get('pad'+p.note);if(e)e.textContent=padLabel(p)}}
+function pnLayout(){const box=$('kbBox'),pn=$('kbPanel'),L=PL;if(!L)return;
+  const bs=box.style;bs.left=L.box.x+'px';bs.top=L.box.y+'px';bs.width=L.box.w+'px';bs.height=L.box.h+'px';
+  const on=!!L.panel,drawer=L.panelMode==='drawer';pn.hidden=!on||(drawer&&!panelOpen);pn.className=on?'pm-'+L.panelMode:'';
+  if(on){const fs=pnFitFs(L.panelMode==='bottom'?300:L.panel.w-32)+'px';if(pn.style.setProperty)pn.style.setProperty('--fitfs',fs);else pn.style['--fitfs']=fs}
+  if(on){const s=pn.style;s.left=L.panel.x+'px';s.top=L.panel.y+'px';s.width=L.panel.w+'px';s.height=L.panel.h+'px'}
+  $('kbPanelBtn').hidden=!(on&&drawer)}
+const pnFitFs=w=>clampN(Math.floor(w*0.05),11,14);       // 1行に収める行のボタンの文字サイズ: 使える幅(パネル幅-余白-スクロールバー)から決める。幅が狭いほど小さく(11〜14px)
+let pnHint=0,pnRe=0;
+function pnMeasure(){if(!PL||PL.panelMode!=='bottom'||$('kbPanel').hidden||pnRe>=2)return;const h=($('pnBody').offsetHeight||0)+($('pnState').offsetHeight||0)+24;   // 下配置: 中身の高さに合わせてパネルの高さを決める(余白とスクロールを減らす)
+  if(h>40&&Math.abs(h-pnHint)>6){pnHint=h;pnRe++;kbRelayout();pnRe=0}}
+function pnFxUpd(){for(let i=0;i<8;i++){const b=pnBtns['fx'+i];if(b)b.classList.toggle('on',!!(fxMask&(1<<i)))}}
+function panelSync(){const q=devQs,ok=qOk();
+  $('pnState').textContent=!kbVer6?'':(!q?'本体に問い合わせ中…':(q.gb!==1?'本体でGROOVE BOXを開いてください':(q.rm?'WAV書き出し中(操作できません)':(q.sp?'試聴中 ':'')+'ページ'+(q.pg+1)+' ・ 小節 '+(Math.floor(q.ps/16)+1)+'/'+q.pn+' ・ KEY '+NOTEN[q.ky%12])));
+  if(!pnBuilt)return;
+  for(const k in pnBtns)pnBtns[k].disabled=!ok;pnEl.sc.disabled=!ok;pnBtns.fxm.disabled=false;pnEl.ss.disabled=!ok;pnBtns.fxm.textContent='FX:'+({auto:'自動',hold:'押す間',latch:'切替'})[cfg.fxmode];
+  const on=(k,f)=>pnBtns[k].classList.toggle('on',!!f);
+  for(const k in pnSl){const o=pnSl[k];o.sl.disabled=!ok;if(ok&&!o._drag&&!o.sl._drag){const x=o.get(q);if(Number.isFinite(x)){o.sl.value=String(x);o.sl._last=x;o.v.textContent=o.fmt(x)}}}
+  for(let i=0;i<3;i++)on('wide'+i,ok&&q.wide===i);
+  pnBtns.play.textContent=ok&&q.pl?'■ 停止':'▶ 再生';on('play',ok&&q.pl);on('rec',ok&&q.rec);pnBtns.rec.classList.toggle('ci',!!(ok&&q.ci));on('arp',ok&&q.arp);
+  for(let i=0;i<3;i++)on('rt'+i,ok&&q.rt===i);PAD_KINDS.forEach(k=>on('pm'+k[1],ok&&q.pm===k[1]));for(let i=0;i<2;i++){on('kb'+i,ok&&q.kb===i);if(ok&&Number.isNaN(q.kb))pnBtns['kb'+i].disabled=true}      // 鍵盤の音(kb)を知らない古いファームでは、鍵盤のボタンは押せない
+  pnEl.pmx.textContent=ok&&!PAD_KINDS.some(k=>k[1]===q.pm)&&PM_NAMES[q.pm]?'本体: '+PM_NAMES[q.pm]:'';
+  for(let j=0;j<4;j++){on('mu'+j,ok&&(q.mu>>j)&1);on('so'+j,ok&&(q.so>>j)&1)}
+  for(let i=0;i<4;i++)on('swg'+i,ok&&q.swg===i);for(let i=0;i<3;i++)on('tm'+i,ok&&q.tm===i);on('click',ok&&q.cl===1);      // 曲の設定(C-2)
+  if(ok){pnEl.key.textContent=NOTEN[((q.ky%12)+12)%12];if(Number.isFinite(q.ss))pnEl.ss.value=String(q.ss);pnEl.la.textContent=Number.isFinite(q.la)?String(q.la):'1';pnEl.lb.textContent=Number.isFinite(q.lb)?String(q.lb):String(q.pn)}
+  if(ok&&Number.isNaN(q.swg)){songKeys.forEach(k=>pnBtns[k].disabled=true);pnEl.ss.disabled=true}      // C-2 の項目(swg=など)を知らない古いファームでは押せない
+  if(ok){pnEl.sc.value=String(q.sc);pnEl.oc.textContent=(q.oc>0?'+':'')+q.oc;pnEl.bpm.textContent=String(q.bpm);pnEl.ov.textContent=String(q.ov)}pnFxUpd();
+  if(ok&&!toneInit){toneInit=true;for(let i=0;i<6;i++)if(q['in'][i]>=0)toneCat[i]=toneCatTab(i)[q['in'][i]];toneRender()}else toneMark()}
+// ---- 音色の選択(B-2/B-3): 枠 → カテゴリのタブ → 一覧。選ぶと T inst のあと T pv で本体が試聴する(SOUNDページと同じ音) ----
+//  枠 0=DRUM(キット) 1=BASS 2=CHRD 3=LEAD 4=PKIT(キット) 5=PKEY / 6=サンプル(T sk)。ボタンの色は枠のトラックに連動(TONE_TC)
+//  サンプルが9音以上になったら(本体の NBANK>1)、8音ずつのバンクがタブになり、バンクを選ぶと T sb、サンプルを選ぶと T sk
+const TONE_SLOTS=['DRUM','BASS','CHRD','LEAD','PKIT','PKEY','SAMPLE'],TONE_TC=['drum','bass','chrd','lead','play','play','smp'],toneKit=s=>s===0||s===4;
+const toneCats=s=>toneKit(s)?KCATN:ICATN,toneNames=s=>toneKit(s)?KIT_NAMES:INST_NAMES,toneCatTab=s=>toneKit(s)?KIT_CAT:INST_CAT;
+const toneList=(s,c)=>{const r=[];toneCatTab(s).forEach((x,n)=>{if(x===c)r.push(n)});return r};     // 表示順=カテゴリ内の番号順(本体のSOUNDページと同じ)
+let devSmp=null,smpPage=0;const smpList=()=>devSmp||SMP_NAMES;     // 本体の QS が答えたサンプル名。答えが無い(古いファーム)ときだけ、ツールに埋め込んだ名前(リポジトリの samples.h)
+const smpBanks=()=>Math.max(1,Math.ceil(smpList().length/8));
+function smpSet(list){devSmp=list&&list.length?list:null;smpPage=Math.min(smpPage,smpBanks()-1);if(pnBuilt)toneRender()}
+const toneCur=()=>toneSlot===6?qv('sk',-1):(qOk()&&devQs['in']?devQs['in'][toneSlot]:-1);
+function toneSet(s,n){const p=s===6?devSet('sk',n):devSet('inst',s,n);return p.then(ok=>ok?devSet('pv',s===6?8:s):false)}
+function toneBank(b){smpPage=b;return devSet('sb',b).then(ok=>ok?devSet('pv',7):false).then(r=>{toneRender();return r})}
+function toneMark(){if(!pnBuilt)return;const cur=toneCur(),ok=qOk();pnTone.items.forEach(b=>{b.classList.toggle('on',+b.dataset.n===cur);b.disabled=!ok});
+  pnTone.cats.forEach(b=>{b.classList.toggle('on',toneSlot===6?+b.dataset.c===smpPage:+b.dataset.c===toneCat[toneSlot]);b.disabled=!ok})}
+function toneRender(){if(!pnBuilt)return;const s=toneSlot,cr=pnEl.toneCats,ls=pnEl.toneList,cls='pb t-'+TONE_TC[s];cr.className='pr ptabs t-'+TONE_TC[s];ls.className='pl t-'+TONE_TC[s];
+  TONE_SLOTS.forEach((n,i)=>pnBtns['ts'+i].classList.toggle('on',i===s));cr.innerHTML='';ls.innerHTML='';pnTone.cats=[];pnTone.items=[];
+  const item=(n,txt)=>{const b=document.createElement('button');b.textContent=txt;b.className=cls;b.dataset.n=String(n);b.onclick=()=>toneSet(s,n);ls.appendChild(b);pnTone.items.push(b)};
+  const tab=(c,txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className=cls+' tab';b.dataset.c=String(c);b.onclick=fn;cr.appendChild(b);pnTone.cats.push(b)};
+  if(s===6){const nb=smpBanks();cr.hidden=nb<2;for(let b=0;b<nb&&nb>1;b++)tab(b,(b*8+1)+'-'+Math.min(b*8+8,smpList().length),()=>toneBank(b));
+    for(let k=smpPage*8;k<Math.min(smpPage*8+8,smpList().length);k++)item(k,smpList()[k])}
+  else{cr.hidden=false;toneCats(s).forEach((cn,c)=>tab(c,cn,()=>{toneCat[s]=c;toneRender()}));toneList(s,toneCat[s]).forEach(n=>item(n,toneNames(s)[n]))}
+  toneMark()}
+function toneSlotSel(i){toneSlot=i;if(i<6&&qOk()&&devQs['in']&&devQs['in'][i]>=0)toneCat[i]=toneCatTab(i)[devQs['in'][i]];if(i===6)smpPage=Math.min(smpBanks()-1,Math.floor(Math.max(0,qv('sk',0))/8));toneRender()}
+function pnBuild(){if(pnBuilt)return;pnBuilt=true;const body=$('pnBody');
+  const sec=(title,cls)=>{const d=document.createElement('div');d.className='psec '+(cls||'');const h=document.createElement('div');h.className='pst';h.textContent=title;d.appendChild(h);body.appendChild(d);return d};
+  const row=(par,lab,tc,cls)=>{const r=document.createElement('div');r.className='pr'+(cls?' '+cls:'');if(lab){const b=document.createElement('b');b.textContent=lab;if(tc)b.className='tl t-'+tc;r.appendChild(b)}par.appendChild(r);return r};
+  const btn=(r,key,txt,fn,tc)=>{const b=document.createElement('button');b.textContent=txt;b.className='pb t-'+tc;b.dataset.pn=key;b.onclick=fn;if(/\bfit\b/.test(r.className))b.style.flex=Math.max(2,String(txt).length)+' 1 0';r.appendChild(b);pnBtns[key]=b;return b};
+  const lab=(r,key,txt)=>{const b=document.createElement('span');b.textContent=txt;b.className='pv';if(/\bfit\b/.test(r.className))b.style.flex=Math.max(2,String(txt).length)+' 1 0';r.appendChild(b);pnEl[key]=b};
+  // 演奏(パッド・鍵盤まわりはシアン系、トラックに属するものはトラックの色)
+  let S=sec('演奏','s-play'),r=row(S);btn(r,'play','▶ 再生',()=>devSet('play',qv('pl',0)?0:1),'ctl');btn(r,'rec','REC',()=>devSet('rec',qv('rec',0)?0:1),'rec');btn(r,'arp','ARP',()=>devSet('arp',qv('arp',0)?0:1),'play');
+  r=row(S,'REC先',null,'fit');RT_NAMES.forEach((n,i)=>btn(r,'rt'+i,n,()=>devSet('rt',i),TONE_TC[i+1]));
+  r=row(S,'パッド');PAD_KINDS.forEach(([n,pm,tc])=>btn(r,'pm'+pm,n,()=>devSet('pm',pm),tc));lab(r,'pmx','');pnEl.pmx.className='pv pmx';      // パッドは2種類(DRUMS / SAMPLES)。本体のSELECTで KEYS・SPLIT・SMP KEYS にしているときは、どちらも点かず「本体: KEYS」と小さく出す
+  r=row(S,'鍵盤');KB_NAMES.forEach((n,i)=>btn(r,'kb'+i,n,()=>devSet('kb',i),KB_TC[i]));      // 鍵盤(画面の鍵盤・MIDI鍵盤)が鳴らす音: KEYS=PKEYの音色 / SMP KEYS=SAMPLEで選んだサンプル。パッドの種類とは別
+  r=row(S,'PADスケール');const sel=document.createElement('select');sel.className='pb t-play';SC_NAMES.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=n;sel.appendChild(o)});sel.onchange=()=>devSet('sc',+sel.value);r.appendChild(sel);pnEl.sc=sel;
+  r=row(S,'OCT',null,'fit');btn(r,'ocD','−',()=>devSet('oc',clampN(qv('oc',0)-1,-1,1)),'play');lab(r,'oc','+1');btn(r,'ocU','＋',()=>devSet('oc',clampN(qv('oc',0)+1,-1,1)),'play');
+  r=row(S,'テンポ',null,'fit');[['bpm-10',-10],['bpm-1',-1]].forEach(([k,d])=>btn(r,k,String(d),()=>devSet('bpm',clampN(qv('bpm',120)+d,50,200)),'ctl'));lab(r,'bpm','120');[['bpm+1',1],['bpm+10',10]].forEach(([k,d])=>btn(r,k,'+'+d,()=>devSet('bpm',clampN(qv('bpm',120)+d,50,200)),'ctl'));
+  r=row(S,'音量',null,'fit');btn(r,'ovD','−',()=>devSet('ov',clampN(qv('ov',11)-1,0,16)),'ctl');lab(r,'ov','11');btn(r,'ovU','＋',()=>devSet('ov',clampN(qv('ov',11)+1,0,16)),'ctl');
+  // 曲(C-2): 本体のMIXページ右画面のうち、ツールに無かったもの(スウィング・キー・曲のスケール・クリック・ループ)。BARS と STYLE は入れない
+  S=sec('曲','s-song');songKeys.length=0;const sbtn=(r,k,t,f,tc)=>{songKeys.push(k);return btn(r,k,t,f,tc)};
+  r=row(S,'スウィング',null,'fit');for(let i=0;i<4;i++)sbtn(r,'swg'+i,String(i),()=>devSet('swing',i),'ctl');
+  r=row(S,'キー',null,'fit');sbtn(r,'keyD','−',()=>devSet('key',-1),'ctl');lab(r,'key','C');sbtn(r,'keyU','＋',()=>devSet('key',1),'ctl');      // 半音ずつ。曲全体の音符とコードが動く(UNDOできる)
+  r=row(S,'曲スケール');const ssel=document.createElement('select');ssel.className='pb t-ctl';SC_NAMES.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=n;ssel.appendChild(o)});ssel.onchange=()=>devSet('ss',+ssel.value);r.appendChild(ssel);pnEl.ss=ssel;
+  r=row(S,'クリック',null,'fit');sbtn(r,'click','ON / OFF',()=>devSet('click',qv('cl',0)?0:1),'ctl');
+  r=row(S,'ループA',null,'fit');sbtn(r,'laD','−',()=>devSet('la',clampN(qv('la',1)-1,1,qv('pn',1))),'ctl');lab(r,'la','1');sbtn(r,'laU','＋',()=>devSet('la',clampN(qv('la',1)+1,1,qv('pn',1))),'ctl');
+  r=row(S,'ループB',null,'fit');sbtn(r,'lbD','−',()=>devSet('lb',clampN(qv('lb',1)-1,1,qv('pn',1))),'ctl');lab(r,'lb','1');sbtn(r,'lbU','＋',()=>devSet('lb',clampN(qv('lb',1)+1,1,qv('pn',1))),'ctl');
+  // ミックス(ミュート・ソロはトラックの色、ライブFXは紫)
+  S=sec('ミックス','s-mix');r=row(S,'ミュート',null,'fit');TR_NAMES.forEach((n,j)=>btn(r,'mu'+j,n,()=>devSet('mu',qv('mu',0)^(1<<j)),TONE_TC[j]));
+  r=row(S,'ソロ',null,'fit');TR_NAMES.forEach((n,j)=>btn(r,'so'+j,n,()=>devSet('so',qv('so',0)^(1<<j)),TONE_TC[j]));
+  r=row(S,'ライブFX');FX_NAMES.forEach((n,i)=>{const b=btn(r,'fx'+i,n,null,FX_TC[i]);
+    const dn=e=>{if(e&&e.preventDefault)e.preventDefault();const m=fxModeOf(e);b._m=m;if(m==='latch')fxMask^=1<<i;else{try{b.setPointerCapture(e.pointerId)}catch(_){}fxMask|=1<<i}pnFxUpd();devSet('fx',fxMask)};
+    const up=()=>{if(b._m!=='hold'||!(fxMask&(1<<i)))return;b._m=null;fxMask&=~(1<<i);pnFxUpd();devSet('fx',fxMask)};b.addEventListener('pointerdown',dn);['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))});
+  btn(r,'fxm','FX:自動',()=>{cfg.fxmode=cfg.fxmode==='auto'?'hold':(cfg.fxmode==='hold'?'latch':'auto');$('cfgFxmode').value=cfg.fxmode;kbSave();panelSync()},'fx');
+  btn(r,'fxoff','FX切',()=>{fxMask=0;pnFxUpd();devSet('fx',0)},'fx');
+  // ミキサー(トラックごとの音量0..8とパン L2..R2。本体のMIXページと同じ)とエフェクト(FXページと同じ6つのつまみ+WIDE)
+  const slider=(r,key,min,max,tc,fmt,get,set)=>{const sl=document.createElement('input');sl.type='range';sl.min=String(min);sl.max=String(max);sl.step='1';sl.className='ps t-'+tc;sl.value=String(min);const v=document.createElement('span');v.className='pv';v.textContent=fmt(min);
+    sl.addEventListener('input',()=>{const n=+sl.value;v.textContent=fmt(n);if(n===sl._last)return;sl._last=n;set(n)});sl.addEventListener('pointerdown',()=>{sl._drag=1});['pointerup','pointercancel','lostpointercapture'].forEach(t=>sl.addEventListener(t,()=>{sl._drag=0}));
+    pnSl[key]={sl,v,fmt,get};r.appendChild(sl);r.appendChild(v)};
+  S=sec('ミキサー','s-mixer');MIX_NAMES.forEach((n,t)=>{r=row(S,n,MIX_TC[t],'grid');slider(r,'vol'+t,0,8,MIX_TC[t],x=>String(x),q=>q.v[t],x=>devSet('vol',t,x));slider(r,'pan'+t,-2,2,MIX_TC[t],x=>PANN[x+2],q=>q.pan[t],x=>devSet('pan',t,x))});
+  S=sec('エフェクト','s-fxk');FXK_NAMES.forEach((n,i)=>{r=row(S,n,'fx','grid knob');slider(r,'fxv'+i,0,FXK_MAX[i],'fx',x=>i===4?DTN[x]:String(x),q=>q.fxv[i],x=>devSet('fxv',i,x))});
+  r=row(S,'WIDE','fx','fit');WIDEN.forEach((n,i)=>btn(r,'wide'+i,n,()=>devSet('wide',i),'fx'));
+  // 音色
+  S=sec('音色','s-tone');r=row(S,'枠','', 'tslots');TONE_SLOTS.forEach((n,i)=>{btn(r,'ts'+i,n,()=>toneSlotSel(i),TONE_TC[i]).className+=' ts'});
+  r=row(S);r.className='pr ptabs';pnEl.toneCats=r;const ls=document.createElement('div');ls.className='pl';S.appendChild(ls);pnEl.toneList=ls;
+  toneRender();
+  r=row(S,'CHRD演奏',null,'fit');CHM_NAMES.forEach((n,i)=>songKeys.push('tm'+i)&&btn(r,'tm'+i,n,()=>devSet('tm',i),'chrd'));      // CHRDの演奏モード。BASSとLEADには演奏モードが無い(エンジンが使わない)ので付けない
+  $('kbPanelBtn').onclick=()=>{panelOpen=!panelOpen;pnLayout()}}
+// ---- タブ / 全画面 / 画面を消さない / 通知 ----
+const TABS=['Play','Songs','Lyrics','Export','Log'];let curTab='Play',fsOn=false,wl=null;
+async function wlSet(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');if(wl&&wl.addEventListener)wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(_){wl=null}}
+function showTab(n){
+  if(curTab==='Play'&&n!=='Play')kbPanic();
+  curTab=n;TABS.forEach(t=>{$('tab'+t).hidden=t!==n;$('tabBtn'+t).classList.toggle('cur',t===n)});$('main').classList.toggle('play',n==='Play');
+  kbRelayout();wlSet(n==='Play'&&kbConn)}
+TABS.forEach(t=>{$('tabBtn'+t).onclick=()=>showTab(t)});
+function kbFs(on){fsOn=on;$('bar').hidden=on;$('kbFsExit').hidden=!on;const de=document.documentElement;
+  try{if(on&&de&&de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(_){}
+  setTimeout(kbRelayout,60)}
+$('kbFull').onclick=()=>kbFs(!fsOn);$('kbFsExit').onclick=()=>kbFs(false);
+let toastT=0;function toast(s){const t=$('toast');if(!t)return;t.textContent=s;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},4500);if(toastT&&toastT.unref)toastT.unref()}
+if(document.addEventListener){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){kbPanic();wlSet(false)}else if(curTab==='Play'&&kbConn)wlSet(true)});
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsOn)kbFs(false)})}
+if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',kbRelayout);window.addEventListener('orientationchange',()=>setTimeout(kbRelayout,100));window.addEventListener('blur',kbPanic)}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>kbRelayout()).observe($('kbStage'));
+kbLoad();kbUiSet();kbHintUpd();kbLabel();kbRelayout();
+
+// ---- 歌詞: かな <-> 機器のコード (bd_voice.ino の KROWS と同じ。コード= 子音番号*5+母音(0あ 1い 2う 3え 4お) / 250=ー 251=っ 252=、 253=ん) ----
+const mc=(c,v)=>c*5+v;
+const KROWS=[[['あ',mc(0,0)],['い',mc(0,1)],['う',mc(0,2)],['え',mc(0,3)],['お',mc(0,4)]],
+ [['か',mc(1,0)],['き',mc(1,1)],['く',mc(1,2)],['け',mc(1,3)],['こ',mc(1,4)]],[['さ',mc(3,0)],['し',mc(17,1)],['す',mc(3,2)],['せ',mc(3,3)],['そ',mc(3,4)]],
+ [['た',mc(5,0)],['ち',mc(19,1)],['つ',mc(26,2)],['て',mc(5,3)],['と',mc(5,4)]],[['な',mc(7,0)],['に',mc(7,1)],['ぬ',mc(7,2)],['ね',mc(7,3)],['の',mc(7,4)]],
+ [['は',mc(8,0)],['ひ',mc(8,1)],['ふ',mc(27,2)],['へ',mc(8,3)],['ほ',mc(8,4)]],[['ま',mc(11,0)],['み',mc(11,1)],['む',mc(11,2)],['め',mc(11,3)],['も',mc(11,4)]],
+ [['や',mc(12,0)],['ゆ',mc(12,2)],['よ',mc(12,4)]],[['ら',mc(13,0)],['り',mc(13,1)],['る',mc(13,2)],['れ',mc(13,3)],['ろ',mc(13,4)]],[['わ',mc(14,0)],['を',mc(0,4)],['ん',253]],
+ [['が',mc(2,0)],['ぎ',mc(2,1)],['ぐ',mc(2,2)],['げ',mc(2,3)],['ご',mc(2,4)]],[['ざ',mc(4,0)],['じ',mc(18,1)],['ず',mc(4,2)],['ぜ',mc(4,3)],['ぞ',mc(4,4)]],
+ [['だ',mc(6,0)],['ぢ',mc(18,1)],['づ',mc(4,2)],['で',mc(6,3)],['ど',mc(6,4)]],[['ば',mc(9,0)],['び',mc(9,1)],['ぶ',mc(9,2)],['べ',mc(9,3)],['ぼ',mc(9,4)]],
+ [['ぱ',mc(10,0)],['ぴ',mc(10,1)],['ぷ',mc(10,2)],['ぺ',mc(10,3)],['ぽ',mc(10,4)]],
+ [['きゃ',mc(15,0)],['きゅ',mc(15,2)],['きょ',mc(15,4)]],[['ぎゃ',mc(16,0)],['ぎゅ',mc(16,2)],['ぎょ',mc(16,4)]],[['しゃ',mc(17,0)],['しゅ',mc(17,2)],['しょ',mc(17,4)]],
+ [['じゃ',mc(18,0)],['じゅ',mc(18,2)],['じょ',mc(18,4)]],[['ちゃ',mc(19,0)],['ちゅ',mc(19,2)],['ちょ',mc(19,4)]],[['にゃ',mc(20,0)],['にゅ',mc(20,2)],['にょ',mc(20,4)]],
+ [['ひゃ',mc(21,0)],['ひゅ',mc(21,2)],['ひょ',mc(21,4)]],[['びゃ',mc(22,0)],['びゅ',mc(22,2)],['びょ',mc(22,4)]],[['ぴゃ',mc(23,0)],['ぴゅ',mc(23,2)],['ぴょ',mc(23,4)]],
+ [['みゃ',mc(24,0)],['みゅ',mc(24,2)],['みょ',mc(24,4)]],[['りゃ',mc(25,0)],['りゅ',mc(25,2)],['りょ',mc(25,4)]],[['ー',250],['、',252],['っ',251],['・',254]]];
+const KANA2CODE={},CODE2KANA={};for(const r of KROWS)for(const [k,c] of r){KANA2CODE[k]=c;if(!(c in CODE2KANA))CODE2KANA[c]=k}
+const LYRMAX=136, SONG_VOC=504, SONG_PAN=657, PAN_CC=[0,25,64,103,127];   // SONG_PAN: パン5バイト(DRUM BASS CHORD LEAD PAD, -2..+2)+WIDE (v28)。PAN_CC: パン-2..+2 を MIDI の CC10 にした値(L1/R1は反対側が約-8dB=バランス式)
+const JOIN=254, isMoraCode=c=>c<140||c===253;                                                    // 連結記号「・」(機器のSYL_JOIN)。つなげられるのはかなと「ん」だけ。1音符に最大3文字
+function lyricsToCodes(text){                                                                  // 文字列 -> {codes, bad, joinDrop}。カタカナは平仮名に直す。「・」(‿ ＋ + _ も可)は前後の2文字を1音符にまとめる
+  const t=[...text].map(ch=>{const c=ch.codePointAt(0);ch=(c>=0x30A1&&c<=0x30F6)?String.fromCodePoint(c-0x60):ch;return '‿＋+_＿'.includes(ch)?'・':ch});
+  const raw=[],bad=[];
+  for(let i=0;i<t.length;i++){const ch=t[i];if(/\s/.test(ch))continue;
+    if(ch==='・'){raw.push(JOIN);continue}
+    if(i+1<t.length&&'ゃゅょ'.includes(t[i+1])&&(ch+t[i+1]) in KANA2CODE){raw.push(KANA2CODE[ch+t[i+1]]);i++;continue}
+    if(ch in KANA2CODE){raw.push(KANA2CODE[ch]);continue}
+    if(ch==='〜'||ch==='~'||ch==='ｰ'){raw.push(250);continue}
+    if(ch==='。'||ch===','||ch==='，'||ch==='.'){raw.push(252);continue}
+    bad.push(ch)}
+  const codes=[];let joinDrop=0,pj=false,run=0;                                                // 連結記号の整理: 前後がかなでない/連続/4文字目以降は、その連結記号だけ捨てる(機器の入力と同じ規則)
+  for(const c of raw){
+    if(c===JOIN){if(codes.length&&isMoraCode(codes[codes.length-1])&&!pj)pj=true;else joinDrop++;continue}
+    if(pj){if(isMoraCode(c)&&run<3){codes.push(JOIN);run++}else{joinDrop++;run=isMoraCode(c)?1:0}pj=false}
+    else run=isMoraCode(c)?1:0;
+    codes.push(c)}
+  if(pj)joinDrop++;
+  return{codes,bad:[...new Set(bad)],joinDrop}}
+function lyricsPlain(text){const r=lyricsToCodes(text);r.codes=r.codes.filter(c=>c!==JOIN);return r}   // 連結記号を無視した版(歌→曲データ: 連結の扱いは保留)
+const codesToLyrics=codes=>codes.map(c=>CODE2KANA[c]||'？').join('');
+$('bLyrGet').onclick=async()=>{try{const b=await cmdGet('C');if(b.length<SONG_VOC+18){log('この機器のファームは歌声に未対応です (GBX 4 以上が必要)');return}
+  const n=Math.min(b[SONG_VOC+16],LYRMAX);$('lyrTx').value=codesToLyrics(Array.from(b.slice(SONG_VOC+17,SONG_VOC+17+n)));$('lyrInfo').textContent=' '+n+'/'+LYRMAX+'音 (歌声 '+(b[SONG_VOC]?'ON':'OFF')+')';log('歌詞を読み込みました ('+n+'音)')}catch(e){log('失敗: '+e.message)}};
+$('bLyrSet').onclick=async()=>{try{const {codes,bad,joinDrop}=lyricsToCodes($('lyrTx').value);let c=codes;if(c.length>LYRMAX){log('歌詞が長すぎます。先頭の'+LYRMAX+'枠だけ送ります');c=c.slice(0,LYRMAX);if(c[c.length-1]===JOIN)c.pop()}
+  const b=await cmdGet('C');if(b.length<SONG_VOC+17+LYRMAX){log('この機器のファームは歌声に未対応です (GBX 4 以上が必要)');return}
+  b[SONG_VOC+16]=c.length;for(let i=0;i<LYRMAX;i++)b[SONG_VOC+17+i]=i<c.length?c[i]:255;if($('lyrOn').checked)b[SONG_VOC]=1;
+  await cmdPut('L',b);$('lyrInfo').textContent=' '+c.length+'/'+LYRMAX+'音 (歌声 '+(b[SONG_VOC]?'ON':'OFF')+')';
+  const nN=c.filter((x,i)=>x!==JOIN&&c[i-1]!==JOIN).length,nJ=c.filter(x=>x===JOIN).length;log('歌詞を機器へ送りました ('+nN+'音符'+(nJ?'、連結'+nJ+'か所':'')+')'+(bad.length?' / 変換できない文字を飛ばしました: '+bad.join(' '):'')+(joinDrop?' / 連結記号「・」を'+joinDrop+'か所無視しました(前後がかなでない・連続・1音符に4文字以上)':''))}catch(e){log('失敗: '+e.message)}};
+
+// ---- Song構造体 -> 標準MIDIファイル(Type1, 480ppq) ----
+const CQ=[[0,4,7,12],[0,3,7,12],[0,4,7,10],[0,3,7,10],[0,4,7,11],[0,5,7,12],[0,3,6,12],[0,7,12,19]];
+const GM=[38,39,38,37,32,0,4,16,48,89,81,80,45,73,10,25,80,61,104,107,106,110,105,6,21,114,108,14,109,46,40,42,71,68,60,56,65,23,77,8,7,11,36,39,87,38,35,50,52,92,90,80,84,81,78,9,14,24,105,28,45,19,3];   // 音色番号 -> GMプログラム
+const DRUM=[36,38,42,46,45,39,56,49], DV=[0,50,90,115];
+function vlq(n){const o=[n&127];while((n>>=7)>0)o.unshift((n&127)|128);return o}
+function songToMidi(b){
+  const bars=b[1],bpm=b[2]|(b[3]<<8),inst=b.slice(8,14),tm=b.slice(14,17),chord=b.slice(29,45);
+  const sel=t=>b.slice(45+t*16,61+t*16),dr=p=>b.slice(109+p*32,141+p*32),bs=p=>b.slice(237+p*16,253+p*16),cr=p=>b.slice(301+p*16,317+p*16),ld=p=>b.slice(365+p*16,381+p*16);
+  const T=[[],[],[],[]],S=120;                      // 0=bass ch0 / 1=chord ch1 / 2=lead ch2 / 3=drums ch9
+  if(b.length>=SONG_PAN+6){[[3,9,0],[0,0,1],[1,1,2],[2,2,3]].forEach(([tr,ch,pi])=>{const p=(b[SONG_PAN+pi]<<24)>>24;if(p>=-2&&p<=2&&p!==0)T[tr].push([0,0xB0|ch,10,PAN_CC[p+2]])})}   // パンがセンター以外のトラックには CC10(パン)を曲頭に入れる(DAWに読み込んでも同じ定位)。センターなら何も足さない=今までのファイルと同一
+  const hasV=b.length>=SONG_VOC+17+LYRMAX, vOn=hasV&&b[SONG_VOC]===1, lyrN=hasV?Math.min(b[SONG_VOC+16],LYRMAX):0, lyr=hasV?b.slice(SONG_VOC+17,SONG_VOC+17+LYRMAX):[]; let lyrK=0;   // 歌声: 歌詞は音符1つにつき1音
+  const add=(tr,tick,len,ch,n,v)=>{n=Math.max(0,Math.min(127,n));T[tr].push([tick,0x90|ch,n,v]);T[tr].push([tick+len-1,0x80|ch,n,0])};
+  const dur=(arr,st)=>{let k=st+1;while(k<16&&arr[k]===128)k++;return(k-st)*S};
+  for(let bar=0;bar<bars;bar++){
+    const cb=chord[bar],rt=cb&15,q=cb>>4,pb=sel(0)[bar],bsl=sel(1)[bar]&3,csl=sel(2)[bar]&3,lsl=sel(3)[bar]&7,dsl=sel(0)[bar]&3;
+    const tr=t=>((sel(t)[bar]&0xF8)<<24)>>27,trB=tr(1),trC=tr(2),trL=tr(3);          // ARRページで小節ごとに付けた移調(半音)
+    for(let st=0;st<16;st++){const tick=(bar*16+st)*S;
+      for(let l=0;l<8;l++){const v=(dr(dsl)[l*4+(st>>2)]>>((st&3)*2))&3;if(v)add(3,tick,60,9,DRUM[l],DV[v])}
+      const bc=bs(bsl)[st];if(bc>=1&&bc<=6){const base=36+rt,n=[0,base,base+CQ[q][1],base+CQ[q][2],base+12,base+CQ[q][3],base-12][bc]+trB;add(0,tick,dur(bs(bsl),st),0,n,100)}
+      const cc=cr(csl)[st],cb2=48+rt,o=CQ[q].map(x=>cb2+x+trC);
+      if(tm[1]===2){if(cc)add(1,tick,S,1,o[st&3],90)}
+      else if(cc===1){const d=dur(cr(csl),st);if(tm[1]===1){add(1,tick,d,1,o[0],80);add(1,tick,d,1,o[1],80);add(1,tick,d,1,(q>=2&&q<=4)?o[3]:o[2],80)}else add(1,tick,d,1,o[0],90)}
+      const ln=ld(lsl)[st];if(ln>0&&ln<128){while(lyrK<lyrN&&lyr[lyrK]===254)lyrK++;let code=lyrK<lyrN?lyr[lyrK]:255,sung=true;if(vOn){if(lyrN===0)code=65;if(code===255||code===251||code===252)sung=false}
+        let txt=CODE2KANA[code]||'';if(code<140||code===253){let g=0;while(g<2&&lyrK+2<lyrN&&lyr[lyrK+1]===254&&(lyr[lyrK+2]<140||lyr[lyrK+2]===253)){txt+=CODE2KANA[lyr[lyrK+2]];lyrK+=2;g++}}   // 連結記号でつながった文字は1音符に歌詞をまとめて付ける
+        if(sung)add(2,tick,dur(ld(lsl),st),2,ln+trL,105);if(code!==255&&sung||(!vOn&&lyrK<lyrN)){const tx=enc.encode(txt);if(tx.length)T[2].push([tick,0xFF,0x05,Array.from(tx)])}lyrK++}}
+  }
+  const tracks=[];
+  tracks.push([0,0xFF,0x51,3,...[(60000000/bpm>>16)&255,(60000000/bpm>>8)&255,(60000000/bpm)&255]]);
+  const mk=(tr,ch,prog,name)=>{const pri=e=>(e[1]&0xF0)===0xB0?-1:(e[1]&0xF0);const ev=T[tr].sort((a,b)=>a[0]-b[0]||pri(a)-pri(b)); const out=[];
+    out.push(0,0xFF,0x03,name.length,...enc.encode(name)); if(ch!==9)out.push(0,0xC0|ch,prog);
+    let last=0;for(const e of ev){if(e[1]===0xFF){out.push(...vlq(e[0]-last),0xFF,e[2],...vlq(e[3].length),...e[3])}else out.push(...vlq(e[0]-last),e[1],e[2],e[3]);last=e[0]}
+    out.push(...vlq(bars*16*S-last>0?bars*16*S-last:0),0xFF,0x2F,0);return out};
+  const trk=[tracks[0].concat([0,0xFF,0x2F,0]), mk(0,0,(GM[inst[1]]|0),'BASS'), mk(1,1,(GM[inst[2]]|0),'CHORD'), mk(2,2,(GM[inst[3]]|0),'LEAD'), mk(3,9,0,'DRUMS')];
+  const out=[...enc.encode('MThd'),0,0,0,6,0,1,0,trk.length,0x01,0xE0];
+  for(const t of trk)out.push(...enc.encode('MTrk'),(t.length>>24)&255,(t.length>>16)&255,(t.length>>8)&255,t.length&255,...t);
+  return new Uint8Array(out);
+}
+if(!('serial' in navigator)&&!navigator.usb){log('このブラウザは Web Serial / WebUSB に対応していません。Chrome か Edge をお使いください。')}
+// ==== 歌のWAV -> 曲データ(.gbsong) ======================================================================
+// 伴奏なしの1人の歌声を想定。音程(YIN+Viterbi) -> 音符に区切る -> BPMで16分音符に量子化 -> LEADのパターンA-Hに入れ、歌詞を音符に割り付ける。
+// 曲データ(658B)の位置は songToMidi/SONG_VOC と同じ。歌声のプリセットはファームの VPS と同じ(テストで照合)。
+const V2S_TPL='pQR4AAAAAAAEBA8KAAoAAQAHBgUGBgYAAAgBAQEAGQUHABkFBwAZBQcAGQUHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AA==', V2S_VPS=[[0, 12, 11, 2, 5, 8, 3, 2, 5, 10, 0, 2, 11, 0], [0, 14, 8, 5, 4, 7, 5, 5, 7, 8, 0, 2, 11, 1], [0, 11, 10, 2, 4, 8, 3, 2, 5, 10, 1, 2, 11, 2], [0, 4, 9, 1, 6, 7, 4, 3, 6, 10, 1, 2, 11, 3], [0, 0, 7, 2, 5, 6, 5, 4, 8, 9, 2, 2, 12, 4], [0, 8, 14, 0, 0, 8, 0, 0, 3, 7, 0, 2, 11, 5], [0, 10, 12, 15, 1, 8, 2, 4, 6, 10, 0, 2, 12, 6], [0, 9, 6, 3, 8, 6, 6, 10, 10, 6, 0, 2, 11, 7]], V2S_VPN=['POP GIRL','SWEET','BOY','MAN','DEEP','ROBOT','WHISPER','CHOIR'];
+const V2S_O={bars:1,bpm:2,key:4,sel:45,dr:109,bs:237,cr:301,ld:365,dsmp:493,tsmp:501,voc:504,lyrN:520,lyr:521,size:658};
+const V2S_NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], v2sName=m=>V2S_NN[m%12]+(Math.floor(m/12)-1);
+const v2sMed=a=>{const b=Array.from(a).sort((p,q)=>p-q),m=b.length>>1;return b.length?(b.length&1?b[m]:(b[m-1]+b[m])/2):0};
+function v2sB64(s){if(typeof atob==='function'){const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}return Uint8Array.from(Buffer.from(s,'base64'))}
+function wavDecode(buf){                                                    // ArrayBuffer -> {sr,x(モノ,-1..1)} / RIFF WAVE でなければ null
+  const dv=new DataView(buf);if(dv.byteLength<44||dv.getUint32(0)!==0x52494646||dv.getUint32(8)!==0x57415645)return null;
+  let p=12,fmt=null,data=null;
+  while(p+8<=dv.byteLength){const id=dv.getUint32(p),sz=dv.getUint32(p+4,true);
+    if(id===0x666d7420)fmt={tag:dv.getUint16(p+8,true),ch:dv.getUint16(p+10,true),sr:dv.getUint32(p+12,true),bits:dv.getUint16(p+22,true),sub:sz>=26?dv.getUint16(p+32,true):0};
+    else if(id===0x64617461){data=[p+8,Math.min(sz,dv.byteLength-p-8)];break}
+    p+=8+sz+(sz&1)}
+  if(!fmt||!data)return null;const tag=fmt.tag===0xFFFE?fmt.sub:fmt.tag,B=fmt.bits>>3,ch=Math.max(1,fmt.ch),n=Math.floor(data[1]/(B*ch));
+  if(!(tag===1||tag===3)||![1,2,3,4].includes(B))throw new Error('このWAVの形式には未対応です ('+fmt.bits+'bit)');
+  const x=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let c=0;c<ch;c++){const o=data[0]+(i*ch+c)*B;let v;
+    if(tag===3)v=B===4?dv.getFloat32(o,true):dv.getFloat64?dv.getFloat64(o,true):0;
+    else if(B===1)v=(dv.getUint8(o)-128)/128;else if(B===2)v=dv.getInt16(o,true)/32768;
+    else if(B===3){let q=dv.getUint8(o)|(dv.getUint8(o+1)<<8)|(dv.getUint8(o+2)<<16);if(q&0x800000)q-=0x1000000;v=q/8388608}else v=dv.getInt32(o,true)/2147483648;
+    s+=v}x[i]=s/ch}
+  return{sr:fmt.sr,x}}
+async function v2sDecode(buf){                                              // WAVは自前で、それ以外(mp3/m4a等)はブラウザのデコーダで
+  const w=wavDecode(buf);if(w)return w;
+  const AC=typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);if(!AC)throw new Error('この形式の音声はブラウザで読み込めません。WAVにしてください');
+  const ac=new AC(),ab=await ac.decodeAudioData(buf.slice(0)),n=ab.length,x=new Float32Array(n);
+  for(let c=0;c<ab.numberOfChannels;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/ab.numberOfChannels}try{ac.close()}catch(e){}return{sr:ab.sampleRate,x}}
+function v2sResample(x,sr,to){                                              // 箱形平均で縮める(ごく簡単なローパス付き)
+  if(sr===to)return Float32Array.from(x);const r=sr/to,n=Math.floor(x.length/r),y=new Float32Array(n);
+  for(let i=0;i<n;i++){const a=i*r,b=a+r,ia=Math.floor(a),ib=Math.min(x.length,Math.ceil(b));let s=0,w=0;for(let k=ia;k<ib;k++){const ww=Math.min(k+1,b)-Math.max(k,a);s+=x[k]*ww;w+=ww}y[i]=w?s/w:0}return y}
+function v2sHighpass(y,sr,fc){                                              // 2次のハイパス(約80Hz): 電源ハムや机の振動などの低い雑音を落とす
+  const w=2*Math.PI*fc/sr,c=Math.cos(w),a=Math.sin(w)/(2*0.7071),b0=(1+c)/2/(1+a),b1=-(1+c)/(1+a),b2=b0,a1=-2*c/(1+a),a2=(1-a)/(1+a),o=new Float32Array(y.length);
+  let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<y.length;i++){const x=y[i],v=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;o[i]=v;x2=x1;x1=x;y2=y1;y1=v}return o}
+function v2sFft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+function v2sTrack(y,sr,o){o=o||{};const CM=o.cm||0.35,SIL=o.sil||45;y=v2sHighpass(y,sr,80);                                                    // 10msごとの音程(YIN) + 連続性で選ぶ(Viterbi) -> {midi,voiced,db,...}
+  const hop=Math.round(sr/100),W=Math.round(sr*(o.win||0.064)),tauMin=Math.max(2,Math.floor(sr/1000)),tauMax=Math.ceil(sr/70);
+  const n=Math.max(0,Math.floor((y.length-W-tauMax-2)/hop)+1),win=Math.round(sr*0.02),db=new Float32Array(n),midi=new Float32Array(n),voiced=new Uint8Array(n);
+  const tr={hop:hop/sr,W,sr,n,midi,voiced,db,time:f=>(f*hop+(W>>1))/sr};if(!n)return tr;
+  let maxDb=-200;for(let f=0;f<n;f++){const c=f*hop+(W>>1),a=Math.max(0,c-(win>>1)),b=Math.min(y.length,a+win);let e=0;for(let i=a;i<b;i++)e+=y[i]*y[i];db[f]=10*Math.log10(e/Math.max(1,b-a)+1e-12);if(db[f]>maxDb)maxDb=db[f]}
+  const sorted=Array.from(db).sort((p,q)=>p-q),floor=sorted[Math.floor(sorted.length*0.1)];   // 雑音の床 = 全フレームの下位10%の音量
+  const thr=Math.max(maxDb-SIL,Math.min(floor+(o.floorMargin!==undefined?o.floorMargin:(v2sTrack.floorMargin!==undefined?v2sTrack.floorMargin:6)),maxDb-10));   // 一定の音量の信号でも、全部が無音扱いにならないように、基準は最大音量の10dB下より上げない   // 無音の基準: 最大音量から45dB下 と 雑音の床+15dB の高い方(雑音の多い録音で、雑音を声と取り違えない)
+  tr.actThr=Math.max(floor+10,maxDb-50);tr.floor=floor;tr.maxDb=maxDb;   // 「音が出ている」とみなす音量(声が出ていない子音・小さい音節も区切るため)
+  const d=new Float64Array(tauMax+3),cm=new Float64Array(tauMax+3),cands=new Array(n);
+  for(let f=0;f<n;f++){cands[f]=[];if(db[f]<thr)continue;const s=f*hop;let sum=0;
+    for(let tau=1;tau<=tauMax+1;tau++){let a=0;for(let j=0;j<W;j++){const v=y[s+j]-y[s+j+tau];a+=v*v}d[tau]=a;sum+=a;cm[tau]=sum>0?a*tau/sum:1}
+    const cs=[];for(let tau=tauMin;tau<=tauMax;tau++)if(cm[tau]<CM&&cm[tau]<=cm[tau-1]&&cm[tau]<cm[tau+1]){
+      const c0=cm[tau-1],c1=cm[tau],c2=cm[tau+1],den=c0-2*c1+c2,tf=den>1e-12?tau+(c0-c2)/(2*den):tau,f0=sr/tf,cmin=den>1e-12?c1-(c0-c2)*(c0-c2)/(8*den):c1;   // 端数の周期でも差の最小値を補間で求める(整数ラグだと2倍の周期のほうが小さく出て、1オクターブ下に誤る)
+      cs.push({m:69+12*Math.log2(f0/440),cost:cmin+0.1*tau/tauMax})}
+    cs.sort((p,q)=>p.cost-q.cost);cands[f]=cs.slice(0,4)}
+  {const top=[];for(let f=0;f<n;f++)if(cands[f].length&&db[f]>maxDb-20)top.push(cands[f][0].m);
+   if(top.length>=10){const M=v2sMed(top),R=o.range||19;for(let f=0;f<n;f++)cands[f]=cands[f].filter(c=>Math.abs(c.m-M)<=R)}}   // 声の中心(強い所の音程の中央値)から±19半音(約1.5オクターブ)より離れた候補は捨てる
+  let prevC=null,bps=[];                                                    // Viterbi: 状態=各候補 + 無声
+  for(let f=0;f<n;f++){const cs=cands[f],K=cs.length+1,cost=new Float64Array(K),bp=new Int16Array(K);
+    for(let k=0;k<K;k++){const obs=k<cs.length?cs[k].cost:(cs.length?0.25:0);
+      if(!prevC){cost[k]=obs;bp[k]=-1;continue}
+      let best=1e18,bi=0;const pc=cands[f-1];
+      for(let j=0;j<prevC.length;j++){let t;const pv=j<pc.length,cv=k<cs.length;
+        if(pv&&cv){const dm=Math.abs(pc[j].m-cs[k].m);t=0.06*Math.min(dm,12)+(dm>7?0.3:0)}else if(pv!==cv)t=0.08;else t=0;
+        const v=prevC[j]+t;if(v<best){best=v;bi=j}}
+      cost[k]=best+obs;bp[k]=bi}
+    prevC=cost;bps.push(bp)}
+  let k=0,bv=1e18;for(let j=0;j<prevC.length;j++)if(prevC[j]<bv){bv=prevC[j];k=j}
+  for(let f=n-1;f>=0;f--){if(k<cands[f].length){voiced[f]=1;midi[f]=cands[f][k].m}k=bps[f][k]}
+  tr.cands=cands;
+  {const NB=12,ed=[100,200,300,420,560,720,920,1180,1500,1900,2500,3200,3900],FN=256,env=new Float32Array(n*NB),re=new Float64Array(FN),im=new Float64Array(FN),hw=new Float64Array(FN);for(let i=0;i<FN;i++)hw[i]=0.5-0.5*Math.cos(2*Math.PI*i/(FN-1));
+   for(let f=0;f<n;f++){const c=f*hop+(W>>1),s=c-(FN>>1);for(let i=0;i<FN;i++){const k=s+i;re[i]=(k>=0&&k<y.length?y[k]:0)*hw[i];im[i]=0}v2sFft(re,im);
+     for(let b=0;b<NB;b++){let e=0;for(let k=Math.ceil(ed[b]*FN/sr);k<ed[b+1]*FN/sr&&k<FN/2;k++)e+=re[k]*re[k]+im[k]*im[k];env[f*NB+b]=10*Math.log10(e+1e-9)}}
+   tr.env=env;tr.NB=NB}   // 音色(スペクトルの形): 12個の帯域の音量(dB)。音程や音量が同じでも、母音や子音が変わる所を見つける
+  for(let f=2;f<n-2;f++)if(voiced[f]&&voiced[f-2]&&voiced[f+2]&&voiced[f-1]&&voiced[f+1])midi[f]=v2sMed([midi[f-2],midi[f-1],midi[f],midi[f+1],midi[f+2]]);   // 連続した有声部だけ5点メディアン
+  return tr}
+function v2sSegment(tr,nWanted,minRun,phr,lng){minRun=minRun||4;const FLUXMIN=v2sSegment.fluxMin||7;                                            // 有声部 -> 音符[{f0,f1,t0,t1,pitch,midi}]。nWanted(歌詞の音数)があればちょうどその数に区切る
+  const {n,db}=tr;if(!n)return[];const v=Uint8Array.from(tr.voiced),m=Float32Array.from(tr.midi);
+  for(let f=1;f<n-1;f++)if(!v[f]&&v[f-1]){let g=1;while(f+g<n&&!v[f+g])g++;if(g<=2&&f+g<n&&Math.abs(m[f-1]-m[f+g])<1){for(let k=0;k<g;k++){v[f+k]=1;m[f+k]=m[f-1]+(m[f+g]-m[f-1])*(k+1)/(g+1)}f+=g-1}}
+  let runs=[];for(let f=0;f<n;){if(!v[f]){f++;continue}let a=f;while(f<n&&v[f])f++;if(f-a>=minRun)runs.push({a,b:f});else for(let k=a;k<f;k++)v[k]=0}
+  if(!runs.length)return[];
+  const act=new Uint8Array(n);for(let f=0;f<n;f++)act[f]=db[f]>=tr.actThr?1:0;for(let f=1;f<n-1;f++)if(!act[f]&&act[f-1]&&act[f+1])act[f]=1;for(let f=0;f<n;f++)if(v[f])act[f]=1;
+  const aruns=[];for(let f=0;f<n;){if(!act[f]){f++;continue}let a=f;while(f<n&&act[f])f++;if(f-a>=3)aruns.push({a,b:f})}   // 音が出ている区間(有声でなくてもよい)
+  const aid=new Int16Array(n).fill(-1);aruns.forEach((r,j)=>{for(let f=r.a;f<r.b;f++)aid[f]=j});
+  const silGap=f=>{const j=aid[f];if(j<=0)return 0;const r=aruns[j];return f-r.a>12?0:r.a-aruns[j-1].b};   // 候補の直前の本当の無音の長さ(音が出ていない区間。有声部が途切れていた時間ではない)
+  const sd=new Float32Array(n);for(const r of runs)for(let f=r.a;f<r.b;f++){let s=0,c=0;for(let k=Math.max(r.a,f-1);k<=Math.min(r.b-1,f+1);k++){s+=db[k];c++}sd[f]=s/c}   // 音量は有声部の内側だけで平滑(無音を含めると谷が巨大に見える)
+  const cand=[],fcand=[];const add=(f,score,ty,gl)=>cand.push({f,score,ty,gl:gl||0});   // gl=その手前の無音の長さ(フレーム)
+  runs.forEach((r,j)=>{
+    if(j>0)add(r.a,1.6+Math.min(1.6,(r.a-runs[j-1].b)/6),'gap',silGap(r.a));                                       // 無声の隙間のあとの有声(子音の境目)
+    for(let f=r.a+3;f<r.b-3;f++)if(sd[f]<=sd[f-1]&&sd[f]<sd[f+1]){                                // 音量の谷(同じ高さの音を続けて歌う所)
+      let lp=-1e9,rp=-1e9;for(let k=Math.max(r.a,f-15);k<f;k++)lp=Math.max(lp,sd[k]);for(let k=f+1;k<Math.min(r.b,f+16);k++)rp=Math.max(rp,sd[k]);
+      const depth=Math.min(Math.min(lp,rp)-sd[f],16);if(depth>=2.5)add(f,depth/4,'dip')}
+    {const NB=tr.NB,E=tr.env,fx=new Float32Array(n);                                              // 音色の変化: 前の5フレームと後ろの5フレームの、帯域ごとの音量の差(全体の音量の差は除く)の大きさ
+     for(let f=r.a+5;f<r.b-5;f++){let s2=0,dm=0;const d=new Float32Array(NB);for(let b=0;b<NB;b++){let L=0,R=0;for(let k=1;k<=5;k++){L+=E[(f-k)*NB+b];R+=E[(f+k-1)*NB+b]}d[b]=(R-L)/5;dm+=d[b]}dm/=NB;for(let b=0;b<NB;b++)s2+=(d[b]-dm)*(d[b]-dm);fx[f]=Math.sqrt(s2/NB)}
+     for(let f=r.a+5;f<r.b-5;f++)if(fx[f]>=FLUXMIN&&fx[f]>=fx[f-1]&&fx[f]>fx[f+1]&&fx[f]>=fx[Math.max(r.a,f-3)]&&fx[f]>=fx[Math.min(r.b-1,f+3)])fcand.push({f,score:Math.min(fx[f],16)/5,ty:'flux'})}
+    const dl=new Float32Array(n);for(let f=r.a+6;f<r.b-10;f++){let L=0,R=0;for(let k=1;k<=8;k++){L+=sd[Math.max(r.a,f-k)];R+=sd[f+k-1]}dl[f]=(L-R)/8}   // 音量が下がったまま続く段差(鼻音の「ん」や小さい音節に移るとき: 谷にならない)。上がる段差は、子音のあとに母音が立ち上がるだけなので使わない
+    for(let f=r.a+6;f<r.b-10;f++)if(dl[f]>=8&&dl[f]>=dl[f-1]&&dl[f]>dl[f+1])add(f,Math.min(dl[f],20)/5,'lvl');
+    const ds=new Float32Array(n);for(let f=r.a+5;f<r.b-5;f++)ds[f]=Math.abs(v2sMed(m.subarray(f,f+5))-v2sMed(m.subarray(f-5,f)));
+    for(let f=r.a+5;f<r.b-5;f++)if(ds[f]>=0.6&&ds[f]>=ds[f-1]&&ds[f]>ds[f+1])add(f,ds[f]/0.8,'step')});    // 音程の段差
+  if(nWanted>0)aruns.forEach((r,j)=>{if(j===0||r.a<=runs[0].a)return;const gap=r.a-aruns[j-1].b;if(gap<2||runs.some(q=>q.a>=r.a&&q.a<=r.a+10))return;add(r.a,1.6+Math.min(1.6,gap/6),'agap',gap)});   // 声の出ていない音節(息だけ・速い子音)の始まり: すぐあとに有声部が始まるなら、その始まり(gap)を使う
+  cand.sort((p,q)=>p.f-q.f);const mg=[];for(const c of cand){const l=mg[mg.length-1];if(l&&c.f-l.f<5){if(c.score>l.score){l.f=c.f;l.score=c.score;l.ty=c.ty}l.gl=Math.max(l.gl||0,c.gl||0)}else mg.push({f:c.f,score:c.score,ty:c.ty,gl:c.gl||0})}   // 5フレーム(50ms)以内の候補は強い方だけ
+  const first=runs[0].a,end=runs[runs.length-1].b;
+  if(nWanted>0){const need=nWanted-1-mg.filter(c=>c.f>first).length;   // 他の手がかりだけで境界が足りないときだけ、音色の変化(強い順)で補う。他の候補が100ms以内にあるものは使わない(子音から母音への移り変わりの取り違え)
+    if(need>0){fcand.sort((p,q)=>q.score-p.score);let added=0;for(const c of fcand){if(added>=need)break;if(c.f>first&&!mg.some(q=>Math.abs(q.f-c.f)<=10)){mg.push(c);added++}}mg.sort((p,q)=>p.f-q.f)}}
+  const rest=mg.filter(c=>c.f>first).sort((p,q)=>q.score-p.score);
+  const segsOf=bs=>bs.map((a,k)=>({a,b:k+1<bs.length?bs[k+1]:end}));   // (フレーズの終わりの音符は、次のフレーズの最初の音符の手前までを使う: 無音の部分は有声/音量の判定で除かれる)
+  let chosen=[first];
+  if(nWanted>0){                                                           // 歌詞の音数に合わせて、全体で最良の区切りを選ぶ(動的計画法): 区切りのスコアの合計 - 音符の中の音程のばらつき
+    const stdy=new Uint8Array(n);for(const r of runs)for(let f=r.a+10;f<r.b-10;f++){let dmx=-1e9,dmn=1e9,pmx=-1e9,pmn=1e9;for(let k=f-10;k<=f+10;k++){dmx=Math.max(dmx,sd[k]);dmn=Math.min(dmn,sd[k]);pmx=Math.max(pmx,m[k]);pmn=Math.min(pmn,m[k])}if(dmx-dmn<4&&pmx-pmn<1)stdy[f]=1}   // 伸ばしている音: 音量(4dB未満)も音程(1半音未満)もほぼ一定の所
+    const cn=new Float64Array(n+1),ca=new Float64Array(n+1),cs=new Float64Array(n+1),s1=new Float64Array(n+1),s2=new Float64Array(n+1);
+    for(let f=0;f<n;f++){ca[f+1]=ca[f]+act[f];cs[f+1]=cs[f]+stdy[f];cn[f+1]=cn[f]+v[f];s1[f+1]=s1[f]+(v[f]?m[f]:0);s2[f+1]=s2[f]+(v[f]?m[f]*m[f]:0)}
+    const LAM=0.05,cost=(a,b)=>{if(ca[b]-ca[a]<3)return 1e6;const k=cn[b]-cn[a],sa=s1[b]-s1[a],sb=s2[b]-s2[a];return(k>=3?LAM*(sb-sa*sa/k):0)+Math.max(0,9-(b-a))*0.6+((b-a)<25&&cs[b]-cs[a]>=0.9*(b-a)?3:0)};   // 音程のばらつき + 短すぎる音符(90ms未満)の罰
+    const lp=(k,a,b)=>{if(!lng||!lng.size)return 0;const la=ca[b]-ca[a];return lng.has(k)?Math.max(0,40-la)*0.15:Math.max(0,la-35)*0.1};   // 歌詞の「ー」: 「ー」の付いた音符は長いはず(400ms以上)、付いていない音符は長すぎないはず(350ms以下)
+    const dpSelect=(B,nW,endF,starts)=>{const K=Math.min(nW,B.length),NEG=-1e18,dp=[],par=[];
+      for(let k=0;k<=K;k++){dp.push(new Float64Array(B.length).fill(NEG));par.push(new Int16Array(B.length).fill(-1))}
+      dp[1][0]=0;
+      for(let k=2;k<=K;k++)for(let j=k-1;j<B.length;j++){let best=NEG,bi=-1;for(let i=k-2;i<j;i++){if(dp[k-1][i]===NEG||B[j].f-B[i].f<6)continue;const v2=dp[k-1][i]+B[j].score-cost(B[i].f,B[j].f)-lp(k-1,B[i].f,B[j].f)+(starts&&starts.has(k)?(B[j].gl>=6?Math.min(B[j].gl,60)/2:-6):0);if(v2>best){best=v2;bi=i}}dp[k][j]=best;par[k][j]=bi}   // フレーズの先頭の音符(k番目)は、長い無音の直後に始まる境界にボーナス
+      let bk=K,bj=-1,bv=NEG;for(;bk>=1&&bj<0;bk--)for(let j=0;j<B.length;j++){if(dp[bk][j]===NEG)continue;const v2=dp[bk][j]-cost(B[j].f,endF)-lp(bk,B[j].f,endF);if(v2>bv){bv=v2;bj=j}}
+      bk++;const sel=[];for(let k=bk,j=bj;k>=1&&j>=0;j=par[k][j],k--)sel.push(B[j].f);return sel.reverse()};
+    let starts=null;if(phr&&phr.length>1){starts=new Set();let c=0;for(let i=0;i<phr.length-1;i++){c+=phr[i];starts.add(c+1)}}   // フレーズの先頭の音符の番号(1始まり)。歌詞の空白・改行で区切ったフレーズごとの音数から
+    const pick=(f1,endF,nw,st)=>{const B0=mg.filter(c=>c.f>f1&&c.f<endF),B=[{f:f1,score:0},...B0];
+      if(B0.length<nw-1){const ex=fcand.filter(c=>c.f>f1&&c.f<endF&&!B0.some(q=>Math.abs(q.f-c.f)<=10)).sort((p,q)=>q.score-p.score);for(const c of ex){if(B.length>=nw)break;if(B.every(q=>Math.abs(q.f-c.f)>=6))B.push(c)}B.sort((p,q)=>p.f-q.f)}   // この範囲で境界が足りなければ、音色の変化で補う
+      if(st){for(let f=f1+8;f<endF-8;f+=8){if(act[f]&&B.every(q=>Math.abs(q.f-f)>=5))B.push({f,score:0.15,ty:'fill',gl:0})}B.sort((p,q)=>p.f-q.f)}   // 補助の候補(スコア低): フレーズ分けのとき、境界の数が足りなくても、フレーズの先頭を息継ぎに合わせられる経路を作るため
+      let sel=dpSelect(B,nw,endF,st);
+      const ext=(i)=>{const a=sel[i],b=i+1<sel.length?sel[i+1]:endF;let a1=-1,b1=-1;for(let f=a;f<b;f++)if(act[f]){if(a1<0)a1=f;b1=f+1}return a1<0?null:[a1,b1]};   // 区間のうち音が出ている範囲
+      while(sel.length<nw){let bi=-1,bl=0,bm=0;for(let i=0;i<sel.length;i++){const e=ext(i);if(!e)continue;const l=e[1]-e[0];if(l>bl){bl=l;bi=i;bm=e[0]+(l>>1)}}if(bl<12||bm<=sel[bi]+5)break;sel.splice(bi+1,0,bm)}   // それでも足りなければ、音が出ている範囲がいちばん長い区間を等分に割る(歌詞の音数ちょうどにして、あとで直せるように)
+      return sel};
+    chosen=pick(first,end,nWanted,starts);
+    if(starts){const gl=[];for(const k of starts){const f=chosen[k-1],c=f===undefined?null:mg.find(q=>q.f===f);gl.push(c?c.gl||0:0)}v2sSegment.phraseGaps=gl;v2sSegment.phraseOk=gl.every(g=>g>=8)}
+  }else{const ok=f=>chosen.every(x=>Math.abs(x-f)>=5);for(const c of rest)if(c.score>=1.5&&ok(c.f))chosen.push(c.f)}
+  chosen.sort((p,q)=>p-q);v2sSegment.dbg={cand:mg,chosen,runs};const notes=[];
+  for(const s of segsOf(chosen)){const fr=[];for(let f=s.a;f<s.b;f++)if(v[f])fr.push(f);
+    if(fr.length<3){if(nWanted>0){let a=-1,b=-1;for(let f=s.a;f<s.b;f++)if(act[f]){if(a<0)a=f;b=f+1}if(a>=0&&b-a>=3)notes.push({f0:a,f1:b,t0:tr.time(a),t1:tr.time(b),pitch:NaN,midi:NaN,weak:true})}continue}   // 有声部のない音符(歌詞の音数に合わせるとき): 音程はあとで音符ごとの周波数解析で決める
+    const a=fr[0],b=fr[fr.length-1]+1;let pv=fr.map(f=>m[f]);if(pv.length>=8)pv=pv.slice(2,pv.length-1);const p=v2sMed(pv);
+    notes.push({f0:a,f1:b,t0:tr.time(a),t1:tr.time(b),pitch:p,midi:Math.round(p)})}
+  return notes}
+function v2sShs(y,sr,t0,t1,M,R){R=R||17;                                              // 音符ごとの周波数解析: 倍音の位置の強さを足し合わせて音程を決める(基音が録音にない・音程が動く・有声の判定が足りない音節向け)
+  const FN=1024,W=Math.round(sr*0.04),hw=new Float64Array(W),re=new Float64Array(FN),im=new Float64Array(FN),pw=new Float64Array(FN/2);for(let i=0;i<W;i++)hw[i]=0.5-0.5*Math.cos(2*Math.PI*i/(W-1));
+  let a=Math.max(0,Math.floor(t0*sr)),b=Math.min(y.length,Math.floor(t1*sr));if(b-a<W){const c=(a+b)>>1;a=Math.max(0,c-(W>>1));b=Math.min(y.length,a+W)}
+  let nf=0;for(let s=a;s+W<=b;s+=Math.round(sr*0.01)){for(let i=0;i<FN;i++){re[i]=i<W?y[s+i]*hw[i]:0;im[i]=0}v2sFft(re,im);for(let k=0;k<FN/2;k++)pw[k]+=re[k]*re[k]+im[k]*im[k];nf++}
+  if(!nf)return null;const bw=sr/FN,lm=new Float64Array(FN/2);for(let k=0;k<FN/2;k++)lm[k]=Math.log1p(Math.sqrt(pw[k]/nf)*50);
+  const base=v2sMed(Array.from(lm.subarray(Math.ceil(100/bw))));for(let k=0;k<FN/2;k++)lm[k]=Math.max(0,lm[k]-base);
+  const H=10,sc=[],ms=[];let best=-1,bi=-1;
+  for(let q=0;q<=2*R*4;q++){const m=M-R+q/4,f0=440*Math.pow(2,(m-69)/12);let sal=0,inb=0;
+    for(let h=1;h<=H;h++){const w=1/Math.pow(h,0.7),k1=Math.round(f0*h/bw),k2=Math.round(f0*(h+0.5)/bw);let v1=0,v2=0;for(let d=-1;d<=1;d++){if(k1+d<FN/2)v1=Math.max(v1,lm[Math.max(0,k1+d)]);if(k2+d<FN/2)v2=Math.max(v2,lm[Math.max(0,k2+d)])}sal+=w*v1;inb+=w*v2}
+    const s=Math.max(sal-0.8*inb,0);sc.push(s);ms.push(m);if(s>best){best=s;bi=q}}
+  const med=v2sMed(sc);return{m:ms[bi],conf:med>1e-9?best/med:(best>0?99:0),sal:best}}
+function v2sFillPitch(notes,y,sr,tr){                                       // 有声部のなかった音符の音程を決める: 音符ごとの周波数解析 -> だめなら前後の音符から
+  const strong=notes.filter(q=>!q.weak).map(q=>q.pitch);const M=strong.length?v2sMed(strong):54;let filled=0;
+  notes.forEach((q,i)=>{if(!q.weak)return;let pv=null,nx=null;for(let j=i-1;j>=0&&pv===null;j--)if(!notes[j].weak)pv=notes[j].pitch;for(let j=i+1;j<notes.length&&nx===null;j++)if(!notes[j].weak)nx=notes[j].pitch;
+    const C=pv!==null&&nx!==null?(pv+nx)/2:(pv!==null?pv:(nx!==null?nx:M)),r=v2sShs(y,sr,q.t0,q.t1,C,7);                 // 前後の確かな音の高さの近く(±7半音)で探す(隣り合う音は近いことが多い)
+    if(r&&r.conf>=2.2&&r.sal>0){q.pitch=r.m;q.midi=Math.round(r.m);q.weak=false;q.shs=true;filled++;q.src='shs'}});
+  notes.forEach((q,i)=>{if(!q.weak)return;let p=null;for(let d=1;d<notes.length&&p===null;d++){for(const j of[i-d,i+d])if(j>=0&&j<notes.length&&!notes[j].weak&&!isNaN(notes[j].pitch)){p=notes[j].pitch;break}}
+    q.pitch=p===null?M:p;q.midi=Math.round(q.pitch);q.guess=true});
+  return{shs:filled,guess:notes.filter(q=>q.guess).length}}
+function v2sFixOctave(notes){                                               // 前後の音から1オクターブ以上外れていて、1オクターブ動かすと前後に近づく音を直す(子音の雑音を音程と誤判定したもの)
+  let fixed=0;const P=notes.map(q=>q.pitch);
+  notes.forEach((q,i)=>{if(q.weak)return;const nb=[];for(let d=-3;d<=3;d++)if(d&&i+d>=0&&i+d<notes.length&&!isNaN(P[i+d]))nb.push(P[i+d]);if(nb.length<3)return;const M=v2sMed(nb);
+    if(Math.abs(P[i]-M)<=8)return;let best=P[i],bd=Math.abs(P[i]-M);for(const k of[-24,-12,12,24]){const d=Math.abs(P[i]+k-M);if(d<bd){bd=d;best=P[i]+k}}
+    if(bd<=5&&best!==P[i]){q.pitch=best;q.midi=Math.round(best);q.fixed=true;fixed++}});return fixed}
+function v2sEstimateBpm(on){                                                // 音の始まりが16分音符の格子にそろうテンポを探す(目安。複数の候補を返す)
+  if(on.length<4)return{best:100,cands:[]};const R=[];
+  for(let b=50;b<=200;b+=0.25){const sd=15/b;let zr=0,zi=0;for(const t of on){const a=2*Math.PI*t/sd;zr+=Math.cos(a);zi+=Math.sin(a)}R.push([b,Math.hypot(zr,zi)/on.length])}
+  const pk=[];for(let i=1;i<R.length-1;i++)if(R[i][1]>=R[i-1][1]&&R[i][1]>R[i+1][1])pk.push(R[i]);
+  const rmax=Math.max(...pk.filter(p=>p[0]>=60&&p[0]<=180).map(p=>p[1]),0),good=pk.filter(p=>p[1]>=0.7*rmax&&p[0]>=60&&p[0]<=180);   // 音が偶数ステップだけにあると、半分のテンポでも格子が合う。0.7倍まで候補にして、70〜150BPMを優先する
+  
+  const inRange=good.filter(p=>p[0]>=70&&p[0]<=150),pool=(inRange.length?inRange:good).sort((p,q)=>q[1]-p[1]);
+  const cands=pk.filter(p=>p[0]>=60&&p[0]<=180).sort((p,q)=>q[1]-p[1]).slice(0,4).map(p=>({bpm:Math.round(p[0]),r:p[1]}));
+  return{best:pool.length?Math.round(pool[0][0]):100,cands}}
+function v2sQuantize(notes,bpm,startStep){                                  // 音符 -> {step,len,midi}。格子の位相は始まりの時刻にいちばん合うものを選ぶ
+  const sd=15/bpm;let zr=0,zi=0;for(const q of notes){const a=2*Math.PI*q.t0/sd;zr+=Math.cos(a);zi+=Math.sin(a)}
+  const phi=Math.atan2(zi,zr)/(2*Math.PI)*sd,out=[];let err=0,push=0;
+  for(const q of notes){const x=(q.t0-phi)/sd;out.push({step:Math.round(x),e:Math.round((q.t1-0.04-phi)/sd),midi:q.midi,pitch:q.pitch});err+=Math.abs(x-Math.round(x))}   // 音の終わりは、声の余韻(リリース)ぶん遅く検出されるので 40ms 引く
+  const sh=startStep-out[0].step;out.forEach(q=>{q.step+=sh;q.e+=sh});
+  for(let i=1;i<out.length;i++)if(out[i].step<=out[i-1].step){out[i].step=out[i-1].step+1;push++}
+  for(let i=0;i<out.length;i++){const nx=i+1<out.length?out[i+1].step:1e9;out[i].len=Math.max(1,Math.min(out[i].e,nx)-out[i].step)}
+  return{notes:out,err:err/notes.length,push,bpm}}
+function v2sBuild(q,o){                                                     // {step,len,midi}[] + 設定 -> 658Bの曲データ。パターンは小節ごとに重複をまとめる(最大8種)
+  const T=v2sB64(V2S_TPL),B=new Uint8Array(T),warn=[];let notes=q.map(x=>({...x}));
+  let bpm=Math.round(o.bpm);if(bpm<50||bpm>200){warn.push('テンポ '+bpm+' は本体の範囲(50〜200)の外なので丸めました');bpm=Math.min(200,Math.max(50,bpm))}
+  const lim=notes.filter(x=>x.step<256);if(lim.length<notes.length)warn.push('16小節(256ステップ)を超える部分は切り捨てました');notes=lim;
+  const bars=Math.max(1,Math.min(16,Math.ceil(notes.reduce((s,x)=>Math.max(s,x.step+x.len),0)/16)));
+  const mk=()=>Array.from({length:bars},()=>new Array(16).fill(0));let grid=mk();
+  const place=()=>{grid=mk();for(const x of notes){if(x.step>=bars*16)continue;const b=x.step>>4,s=x.step&15;grid[b][s]=Math.min(127,Math.max(1,x.midi));
+    for(let k=1;k<x.len;k++){const s2=x.step+k;if(s2>=bars*16)break;grid[s2>>4][s2&15]=128}}};   // 長い音はタイ(128)で伸ばす
+  place();const pat=[],map=new Map(),sel=[];let cut=-1;
+  for(let b=0;b<bars;b++){const key=grid[b].join(',');if(!map.has(key)){if(pat.length>=8){cut=b;break}map.set(key,pat.length);pat.push(grid[b])}sel.push(map.get(key))}
+  let useBars=bars;if(cut>=0){useBars=cut;notes=notes.filter(x=>x.step<cut*16);place();const tot=(o.codes||[]).length;warn.push('重複しない小節が8種類を超えたので、先頭の'+cut+'小節までにしました (LEADのパターンはA〜Hの8つだけです)。音符は'+notes.length+'個'+(tot?'、歌詞は全'+tot+'音のうち先頭'+Math.min(tot,notes.length)+'音までになります。残りは、取り込み範囲(秒)で後半だけを別に変換してください':'')+'。テンポが速すぎると小節が増えます(推定が合っていないかもしれません)')}
+  B[V2S_O.bars]=useBars;B[V2S_O.bpm]=bpm&255;B[V2S_O.bpm+1]=bpm>>8;
+  for(const nm of[['sel',64],['dr',128],['bs',64],['cr',64],['ld',128],['dsmp',8],['tsmp',3]])B.fill(0,V2S_O[nm[0]],V2S_O[nm[0]]+nm[1]);
+  pat.forEach((p,i)=>p.forEach((v,s)=>{B[V2S_O.ld+i*16+s]=v}));sel.slice(0,useBars).forEach((p,b)=>{B[V2S_O.sel+3*16+b]=p});
+  const pre=Math.min(7,Math.max(0,o.preset|0));B[V2S_O.voc]=1;for(let i=1;i<14;i++)B[V2S_O.voc+i]=V2S_VPS[pre][i];B[V2S_O.voc+14]=B[V2S_O.voc+15]=0;
+  const kept=notes.length,codes=(o.codes||[]).slice(0,Math.min(136,kept));B[V2S_O.lyrN]=codes.length;for(let i=0;i<136;i++)B[V2S_O.lyr+i]=i<codes.length?codes[i]:255;
+  return{bytes:B,bars:useBars,patterns:pat.length,kept,warn,grid:grid.slice(0,useBars),sel:sel.slice(0,useBars)}}
+function v2sGridText(grid){return grid.map((g,b)=>('小節'+(b+1)+' ').padEnd(7)+g.map(v=>(v===0?'.':v===128?'~':v2sName(v)).padEnd(4)).join('')).join('\n')}
+function voiceToSong(x,sr,o){                                               // 変換の全体。o={bpm(0=推定),startStep,text,octave('auto'|数),preset('auto'|0-7),from,to}
+  o=o||{};const rep=[];let s0=Math.max(0,Math.floor((o.from||0)*sr)),s1=o.to?Math.min(x.length,Math.floor(o.to*sr)):x.length;
+  if(s1-s0>sr*90){s1=s0+sr*90;rep.push('長すぎるので先頭90秒だけを使います')}
+  const y=v2sResample(x.subarray(s0,s1),sr,8000),lc=o.text?lyricsPlain(o.text):{codes:[],bad:[]};
+  const lng=new Set();if(!o.keepHold){let c=0;for(const x of lc.codes){if(x===250){if(c>0)lng.add(c)}else if(x!==251)c++}}   // 「ー」が付いた音符の番号(1始まり): 長い音のはず
+  const dropN=o.keepHold?0:lc.codes.filter(c=>c===250||c===251).length,codes=o.keepHold?lc.codes:lc.codes.filter(c=>c!==250&&c!==251);   // 「ー」「っ」は音符を使わない(前の音を伸ばす・つまるだけ)
+  const phrC=(o.text||'').split(/[\s\u3000]+/).filter(s=>s.length).map(s=>{const c=lyricsPlain(s).codes;return o.keepHold?c:c.filter(x=>x!==250&&x!==251)}),phr=phrC.length>1?phrC.map(c=>c.length):null;   // 空白・改行で区切った歌詞 = フレーズ(息継ぎごと)
+  let notes=[],trB=null,pOk=null;for(const q of[{cm:0.35,sil:45,run:4},{cm:0.5,sil:55,run:3}]){const tr=v2sTrack(y,8000,q);v2sSegment.phraseOk=undefined;const nn=v2sSegment(tr,codes.length,q.run,phr,lng);if(nn.length>notes.length){notes=nn;trB=tr;pOk=v2sSegment.phraseOk}if(!codes.length||notes.length>=codes.length)break}
+  // (↑ 歌詞の音数より音符が少ないときは、判定をゆるめてやり直す)
+  const fp=notes.some(q=>q.weak)?v2sFillPitch(notes,y,8000,trB):{shs:0,guess:0};
+  const fo=v2sFixOctave(notes);
+  if(!notes.length)throw new Error('歌声(音程のある部分)が見つかりませんでした。伴奏のない、1人の歌声のWAVを使ってください');
+  let bpm=o.bpm,est=null;if(!bpm){est=v2sEstimateBpm(notes.map(q=>q.t0));bpm=est.best;
+    {const rb=Math.max(...est.cands.map(c=>c.r),0);let be=1e9;for(const c of est.cands){if(c.r<0.85*rb||c.bpm<70||c.bpm>150)continue;const e=v2sQuantize(notes,c.bpm,0).err;if(e<be-0.01){be=e;bpm=c.bpm}}}   // 候補が近い値で競り合うときは、音の始まりが16分音符にいちばんよく合うテンポを選ぶ
+  rep.push('テンポを推定しました: '+bpm+' BPM (候補 '+est.cands.map(c=>c.bpm).join(' / ')+')。違うときはテンポを入力してやり直してください')}
+  const q=v2sQuantize(notes,bpm,o.startStep|0);
+  let med=v2sMed(notes.map(n=>n.pitch)),shift=0;
+  if(o.octave==='auto'||o.octave===undefined){while(med+shift>76)shift-=12;while(med+shift<52)shift+=12}else shift=(o.octave|0);
+  q.notes.forEach(n=>{n.midi=Math.min(127,Math.max(1,n.midi+shift))});
+  const preset=(o.preset==='auto'||o.preset===undefined)?(med<55?3:0):(o.preset|0);
+  const r=v2sBuild(q.notes,{bpm,preset,codes});
+  const lo=Math.min(...q.notes.map(n=>n.midi)),hi=Math.max(...q.notes.map(n=>n.midi)),dur=(s1-s0)/sr;
+  rep.push('取り込み '+dur.toFixed(1)+'秒 / 音符 '+notes.length+'個 / テンポ '+bpm+' BPM / '+r.bars+'小節 (パターン'+r.patterns+'種)');
+  rep.push('音域 '+v2sName(lo)+'〜'+v2sName(hi)+(shift?' (元の歌から'+(shift>0?'+':'')+shift/12+'オクターブ移動)':'')+' / 声 '+V2S_VPN[preset]);
+  rep.push('リズムのずれの平均 '+(q.err*100).toFixed(0)+'% (16分音符に対して。小さいほど合っています)'+(q.push?' / 同じ位置に重なった音を'+q.push+'個ずらしました':''));
+  if(phr)rep.push(pOk?'フレーズ'+phr.length+'個('+phr.join('/')+'音): 録音の息継ぎ(長い無音)で区切って、フレーズごとに音符を割り付けました':'★歌詞は'+phr.length+'フレーズですが、録音の息継ぎ(長い無音)がその数に足りないため、フレーズ分けは使えませんでした(全体で割り付けました)');
+  if(dropN)rep.push('歌詞の「ー」「っ」'+dropN+'個は、音符を使わず、前の音を伸ばす・つまるものとして扱いました (歌詞は'+codes.length+'音)');
+  if(fp.shs||fp.guess)rep.push('有声の判定が足りなかった音符 '+(fp.shs+fp.guess)+'個の音程は、'+(fp.shs?'周波数の解析で'+fp.shs+'個':'')+(fp.guess?(fp.shs?'、':'')+'前後の音から推測で'+fp.guess+'個':'')+'決めました (違っているかもしれません)');
+  if(fo)rep.push('前後の音から1オクターブ以上外れていた音 '+fo+'個を、1オクターブずらして直しました (本当に高い音だったときは、EDITページで戻してください)');
+  if(codes.length){if(codes.length!==notes.length)rep.push('★歌詞は'+codes.length+'音ですが、音符は'+notes.length+'個です。'+(notes.length<codes.length?'音符が足りません(歌詞の後ろは歌いません)':'歌詞が足りません(後ろの音符は「ら」になります)')+'。歌詞の区切りか、歌い方(はっきり区切る)を見直してください');else rep.push('歌詞 '+codes.length+'音を音符に割り付けました')}
+  else rep.push('歌詞なし: 「ら」で歌います');
+  if(lc.bad&&lc.bad.length)rep.push('歌詞に使えない文字を飛ばしました: '+lc.bad.join(''));
+  r.warn.forEach(w=>rep.push('★'+w));
+  return{bytes:r.bytes,report:rep,grid:v2sGridText(r.grid),bpm,notes:q.notes,est}}
+function v2sEstimateAudio(x,sr,o){o=o||{};const a=Math.max(0,Math.floor((o.from||0)*sr)),b=o.to?Math.min(x.length,Math.floor(o.to*sr)):x.length,tr=v2sTrack(v2sResample(x.subarray(a,Math.min(b,a+sr*90)),sr,8000),8000),nt=v2sSegment(tr,0);
+  if(nt.length<4)throw new Error('テンポを推定できるだけの音符が見つかりません');return v2sEstimateBpm(nt.map(q=>q.t0))}
+function v2sMetronome(bpm,bars,countIn){                                    // 歌いながら録音するためのクリック音(32kHz/16bit/モノ WAV)。先頭に countIn 小節のカウント
+  const sr=32000,beat=60/bpm,total=Math.round((bars+countIn)*4*beat*sr),pcm=new Int16Array(total);
+  for(let k=0;k<(bars+countIn)*4;k++){const t0=Math.round(k*beat*sr),f=(k%4===0)?1600:1000,len=Math.round(0.03*sr);for(let i=0;i<len&&t0+i<total;i++)pcm[t0+i]+=Math.round(12000*Math.exp(-i/(len*0.35))*Math.sin(2*Math.PI*f*i/sr))}
+  const w=new Uint8Array(44+total*2),dv=new DataView(w.buffer),S=(o,s)=>{for(let i=0;i<s.length;i++)w[o+i]=s.charCodeAt(i)};
+  S(0,'RIFF');dv.setUint32(4,36+total*2,true);S(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);S(36,'data');dv.setUint32(40,total*2,true);
+  for(let i=0;i<total;i++)dv.setInt16(44+i*2,pcm[i],true);return w}
+// ==== 歌のWAV -> 曲データ ここまで ===================================================================
+
+// ---- 歌のWAV -> 曲データ: 画面 ----
+var v2sAudio=null,v2sSong=null,v2sConn=false;
+const v2sUpd=()=>{$('bV2Ssend').disabled=!(v2sConn&&v2sSong);$('bV2Ssave').disabled=!v2sSong;$('bV2S').disabled=!v2sAudio;$('v2sEst').disabled=!v2sAudio};
+$('v2sFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{v2sAudio=await v2sDecode(await f.arrayBuffer());$('v2sInfo').textContent=' '+f.name+' ('+(v2sAudio.x.length/v2sAudio.sr).toFixed(1)+'秒)';v2sSong=null;$('v2sOut').textContent=''}catch(err){v2sAudio=null;$('v2sInfo').textContent='';log('読み込めません: '+err.message)}v2sUpd()};
+const v2sOpts=()=>({bpm:parseFloat($('v2sBpm').value)||0,startStep:parseInt($('v2sStart').value)||0,text:$('v2sLyr').value,octave:$('v2sOct').value==='auto'?'auto':parseInt($('v2sOct').value),preset:$('v2sPre').value==='auto'?'auto':parseInt($('v2sPre').value),keepHold:!!$('v2sHold').checked,from:parseFloat($('v2sFrom').value)||0,to:parseFloat($('v2sTo').value)||0});
+$('v2sEst').onclick=()=>{try{const r=v2sEstimateAudio(v2sAudio.x,v2sAudio.sr,v2sOpts());$('v2sBpm').value=r.best;$('v2sOut').textContent='テンポの推定: '+r.best+' BPM (候補 '+r.cands.map(c=>c.bpm+'('+(c.r*100).toFixed(0)+'%)').join(' / ')+')\n合っていないときは、テンポを入力して「変換」してください。'}catch(err){$('v2sOut').textContent='失敗: '+err.message}};
+$('bV2S').onclick=()=>{try{const r=voiceToSong(v2sAudio.x,v2sAudio.sr,v2sOpts());v2sSong=r.bytes;$('v2sBpm').value=r.bpm;$('v2sOut').textContent=r.report.join('\n')+'\n\n'+r.grid}catch(err){v2sSong=null;$('v2sOut').textContent='失敗: '+err.message}v2sUpd()};
+$('bV2Ssave').onclick=()=>{save(v2sSong,'voice_'+ts()+'.gbsong');log('変換した曲を保存しました')};
+$('bV2Ssend').onclick=async()=>{try{await cmdPut('L',v2sSong);log('変換した曲を機器へ読み込みました')}catch(e){log(e.message)}};
+$('bV2Smet').onclick=()=>{const b=parseFloat($('v2sBpm').value)||100,n=Math.max(1,Math.min(32,parseInt($('v2sMetBars').value)||8));save(v2sMetronome(b,n,1),'click_'+Math.round(b)+'bpm.wav','audio/wav');log('クリック音を書き出しました ('+Math.round(b)+' BPM, 先頭に1小節のカウント + '+n+'小節)')};
+</script></body></html>

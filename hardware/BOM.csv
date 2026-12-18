@@ -1,0 +1,35 @@
+Reference,Qty,Value,"Footprint (GB: = custom, not included)"
+C1 C2,2,4.7u,Capacitor_SMD:C_0805_2012Metric
+C3 C5 C6 C7,4,100n,Capacitor_SMD:C_0805_2012Metric
+C4,1,10u,Capacitor_SMD:C_0805_2012Metric
+D1,1,1N5819,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
+D2,1,CHG,LED_SMD:LED_0805_2012Metric
+DS1,1,OLED LEFT (I2C1),GB:OLED_SSD1306_I2C_0_96
+DS2,1,OLED RIGHT (I2C0),GB:OLED_SSD1306_I2C_0_96
+EXP1,1,EXPANSION,Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Horizontal
+J1,1,LiPo (JST-PH),Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical
+J2,1,U1 UNDERSIDE,GB:WirePads_1x10_SMD
+JP1,1,ADC SRC,Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm
+R1,1,10k,Resistor_SMD:R_0805_2012Metric
+R2,1,1k,Resistor_SMD:R_0805_2012Metric
+R3 R4,2,300k,Resistor_SMD:R_0805_2012Metric
+R5 R6 R7 R8,4,4.7k,Resistor_SMD:R_0805_2012Metric
+R9,1,6.8k,Resistor_SMD:R_0805_2012Metric
+SW1,1,Up,GB:SW_Tact_SMD_6x6
+SW2,1,Down,GB:SW_Tact_SMD_6x6
+SW3,1,Left,GB:SW_Tact_SMD_6x6
+SW4,1,Right,GB:SW_Tact_SMD_6x6
+SW5,1,A,GB:SW_Tact_SMD_6x6
+SW6,1,B,GB:SW_Tact_SMD_6x6
+SW7,1,X,GB:SW_Tact_SMD_6x6
+SW8,1,Y,GB:SW_Tact_SMD_6x6
+SW9,1,Start,GB:SW_Tact_SMD_6x6
+SW10,1,Select,GB:SW_Tact_SMD_6x6
+SW11,1,Minus,GB:SW_Tact_SMD_6x6
+SW12,1,Plus,GB:SW_Tact_SMD_6x6
+SW13,1,L1 / ZL (left),GB:SW_Side_2x_3TH
+SW14,1,ZR / R1 (right),GB:SW_Side_2x_3TH
+SW17,1,POWER,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
+U1,1,RP2040-Zero,GB:RP2040-Zero-THT
+U2,1,MCP73831T-2ACI/OT,Package_TO_SOT_SMD:SOT-23-5
+U3,1,PCM5102A module,GB:PCM5102A_GY_6pin

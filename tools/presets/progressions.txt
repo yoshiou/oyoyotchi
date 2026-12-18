@@ -1,0 +1,136 @@
+# CHORD PROGRESSION LIBRARY source (hand-authored).  Edit this file, then run:  python3 tools/presets/gen_presets.py   (writes progs.h)
+#
+#   cat NAME                              a category (<= 12 chars; the order in this file is the order on the screen)
+#   prog NAME | SCALE | chord chord ...   NAME <= 16 chars.  SCALE = the suggested scale (MAJOR MINOR DORIAN MIXOLYD HARM MIN LYDIAN PHRYGIAN)
+#
+# Chords are Roman numerals RELATIVE TO THE TONIC (the song key is added when the progression is applied).  1-16 chords = 1-16 bars.
+#   upper case = major (I IV V),  lower case = minor (ii vi iv),  b / # before the numeral lowers / raises the root by a semitone (bVII, bIII, #iv)
+#   suffix:  7 = dominant 7th (V7, I7) or minor 7th (ii7, i7)    M7 or maj7 = major 7th (IM7)    sus4    dim = diminished    5 = power chord
+# (a minor-key progression is written against the minor tonic: i bVII bVI V  -- the usual pop notation)
+# No two progressions may have exactly the same chords (the generator checks this).
+
+cat POP
+prog 4 CHORDS      | MAJOR | I V vi IV
+prog 50S           | MAJOR | I vi IV V
+prog ROYAL ROAD    | MAJOR | IVM7 V7 iii7 vi7
+prog VI-IV-I-V     | MAJOR | vi IV I V
+prog I-IV-V        | MAJOR | I IV V I
+prog I-V-IV        | MAJOR | I V IV IV
+prog FOLK POP      | MAJOR | I IV I V
+prog SUNNY         | MAJOR | IM7 IVM7 iii7 vi7
+prog POP BALLAD 8  | MAJOR | I V vi iii IV I ii V
+
+cat ROCK
+prog POWER 3       | MAJOR | I5 IV5 V5 IV5
+prog CLASSIC ROCK  | MAJOR | I IV bVII IV
+prog ROCK BALLAD   | MAJOR | I IV vi V
+prog PUNK          | MAJOR | I5 V5 vi5 IV5
+prog HARD ROCK     | MINOR | i5 bVII5 bVI5 bVII5
+prog GRUNGE        | MINOR | i iv bVI bVII
+
+cat J-POP/ANIME
+prog ROYAL ROAD 2  | MAJOR | IV V iii vi
+prog J-POP 6451    | MAJOR | vi IV V I
+prog ANIME RISE    | MAJOR | IV V vi V
+prog CITY POP      | MAJOR | IVM7 iii7 ii7 IM7
+
+cat DANCE
+prog TRANCE LIFT   | MINOR | i bIII bVII bVI
+prog HOUSE PIANO   | MAJOR | IM7 iii7 IVM7 V
+prog DISCO LOOP    | MAJOR | vi7 ii7 V7 IM7
+prog SYNTHWAVE     | MINOR | i bVI iv bVII
+
+cat SOUL
+prog MOTOWN        | MAJOR | I vi ii V
+prog GOSPEL        | MAJOR | I I7 IV iv
+prog NEO SOUL      | MAJOR | ii7 iii7 IVM7 V7
+prog FUNK VAMP     | DORIAN | i7 IV7 i7 IV7
+prog SOUL BALLAD   | MAJOR | I iii vi IV
+
+cat BLUES
+prog 12 BAR BLUES  | MAJOR | I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7
+prog QUICK CHANGE  | MAJOR | I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7
+prog MINOR BLUES   | MINOR | i7 i7 i7 i7 iv7 iv7 i7 i7 bVI7 V7 i7 V7
+prog 8 BAR BLUES   | MAJOR | I7 V7 IV7 IV7 I7 V7 I7 V7
+prog JAZZ BLUES    | MAJOR | I7 IV7 I7 I7 IV7 #ivdim I7 vi7 ii7 V7 I7 V7
+prog BLUES TURN    | MAJOR | I7 IV7 I7 V7
+prog SLOW BLUES    | MAJOR | I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 I7
+
+cat JAZZ
+prog II-V-I        | MAJOR | ii7 V7 IM7 IM7
+prog TURNAROUND    | MAJOR | IM7 vi7 ii7 V7
+prog RHYTHM CHANGE | MAJOR | IM7 vi7 ii7 V7 iii7 VI7 ii7 V7
+prog MINOR II-V-I  | MINOR | iidim V7 i7 i7
+prog TRITONE SUB   | MAJOR | ii7 bII7 IM7 IM7
+prog MODAL DORIAN  | DORIAN | i7 i7 i7 i7 bii7 bii7 i7 i7
+prog JAZZ CIRCLE   | MAJOR | iii7 VI7 ii7 V7 IM7 IM7
+prog RAGTIME       | MAJOR | I VI7 II7 V7
+
+cat LATIN
+prog BOSSA II-V    | MAJOR | ii7 V7 IM7 vi7
+prog BOSSA DIM     | MAJOR | IM7 bIIIdim ii7 V7
+prog MINOR TANGO   | MINOR | i iv V7 i
+prog TANGO TURN    | MINOR | i bVI iidim V7
+prog SALSA         | MAJOR | I IV V IV
+prog REGGAETON     | MINOR | i iv bVII bIII
+
+cat MINOR
+prog ANDALUSIAN    | MINOR | i bVII bVI V
+prog EPIC MINOR    | MINOR | i bVI bIII bVII
+prog AEOLIAN       | MINOR | i bVII bVI bVII
+prog MINOR 50S     | MINOR | i bVI iv V
+prog MINOR PLAGAL  | MINOR | i iv i V
+prog MINOR DESCENT | MINOR | i bVII bVI iv
+prog MINOR CADENCE | HARM MIN | i iidim V7 i
+
+cat BAROQUE
+prog CANON         | MAJOR | I V vi iii IV I IV V
+prog CIRCLE OF 5TH | MAJOR | I IV viidim iii vi ii V I
+prog ROMANESCA     | MINOR | bIII bVII i V bIII bVII i V
+prog FOLIA         | MINOR | i V i bVII bIII bVII i V
+prog MINOR CIRCLE  | MINOR | i iv bVII bIII bVI iidim V7 i
+prog PRELUDE LIKE  | MAJOR | I ii7 V7 I vi ii7 V7 I
+
+cat CLASSICAL
+prog CLASSIC CAD   | MAJOR | I IV V7 I
+prog AUTHENTIC     | MAJOR | I V7 I I
+prog HALF CADENCE  | MAJOR | I IV V V
+prog CLASSIC 8     | MAJOR | I I V V I IV V7 I
+prog MINOR PERIOD  | MINOR | i i V V i iv V7 i
+
+cat ROMANTIC
+prog ROMANTIC 1    | MAJOR | I vi ii V7
+prog CHROMATIC     | MAJOR | I #idim ii V7
+prog MINOR ROMANTIC| MINOR | i bVI iv V7
+prog SECONDARY DOM | MAJOR | I VI7 ii7 V7
+prog PICARDY       | MINOR | i iv V7 I
+prog NOCTURNE      | MAJOR | I IV I V7
+
+cat MODERN
+prog SATIE LIKE    | MAJOR | IM7 VM7 IM7 VM7
+prog PLANING       | MAJOR | IM7 bIIIM7 IVM7 bVIIM7
+prog ADD COLOR     | LYDIAN | IM7 IIM7 iii7 IVM7
+prog WHOLE TONE    | MAJOR | I II III #IV #V bVII
+
+cat FILM
+prog HEROIC        | MAJOR | I bVII IV I
+prog LYDIAN GLOW   | LYDIAN | I II I II
+prog MYSTERY       | PHRYGIAN | i bII i bII
+prog HOPE          | MAJOR | IV I V vi
+prog DARK EPIC     | MINOR | i bVI bVII i
+prog FANFARE       | MAJOR | I IV V7 V7
+prog TENDER        | MAJOR | IM7 iii7 vi7 IVM7
+prog TRIUMPH       | MAJOR | I bVI bVII I
+prog ADVENTURE     | MAJOR | I V bVII IV
+
+cat GAME
+prog LEVEL UP      | MIXOLYD | I bVII bVI bVII
+prog TOWN          | MAJOR | I iii IV V
+prog DUNGEON       | MINOR | i iv bII V7
+prog CASTLE        | MINOR | i bVI bII V7
+
+cat WORLD
+prog ENKA          | MINOR | i iv bVII i
+prog MUSETTE       | MAJOR | I V7 I IV
+prog KLEZMER       | MINOR | i V7 i iv
+prog TANGO NUEVO   | MINOR | i iv V7 bVI

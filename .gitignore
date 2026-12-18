@@ -1,0 +1,13 @@
+# build outputs
+build/
+*.uf2
+*.elf
+*.bin
+*.map
+# python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+# your own sample sets (keep them out of the repository)
+samples_private/
